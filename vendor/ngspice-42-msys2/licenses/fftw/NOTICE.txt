@@ -1,0 +1,5 @@
+libfftw3-3.dll is FFTW 3.3.11 (MSYS2 package mingw-w64-x86_64-fftw 3.3.11-2), Copyright (c) 2003, 2007-14
+Matteo Frigo and Massachusetts Institute of Technology. Licence: GNU General Public License,
+version 2 or (at your option) any later version (SPDX GPL-2.0-or-later). Source and licence text:
+https://www.fftw.org/ . It is here only because the MSYS2 build of libngspice-0.dll links it.
+See 09_docs/THIRD_PARTY.md in the CHIMERA package before redistributing.

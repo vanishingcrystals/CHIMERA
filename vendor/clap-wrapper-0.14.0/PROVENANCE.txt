@@ -1,0 +1,14 @@
+clap-wrapper 0.14.0, https://github.com/free-audio/clap-wrapper, MIT licence
+Built with Visual Studio 2026 against CLAP 1.2.6 and the VST 3.8.0 SDK, static runtime.
+
+chimera-patch\clap-as-vst3_x64.vst3
+SHA-256: DE9B99C2D1C4DFE4562EA8E541A2B6E50036A55A38271213BF68E0878633C0E8
+
+Changes to the original:
+- null-component-handler.patch: two null checks in src/wrapasvst3.cpp. Without them, loading a preset
+  before the host has set a component handler crashes the host.
+- plugview.cpp, plugview.h, clap_proxy.cpp: support for plugins that only have a floating editor.
+  CHIMERA does not use it.
+
+The wrapper loads the .clap with its own name from the CLAP folders, so CHIMERA.clap has to be installed.
+Licences are in licenses\. VST is a trademark of Steinberg Media Technologies GmbH.

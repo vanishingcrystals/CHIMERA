@@ -1,0 +1,30 @@
+CHIMERA v2.1 patch to free-audio/clap-wrapper 0.14.0, src/wrapasvst3.cpp (2026-10-26).
+A VST3 host may call IComponent::setState before IEditController::setComponentHandler; the Steinberg
+validator's "Parameter Bypass persistence" test does exactly that. A CLAP plugin that calls
+clap_host_params.rescan() from state load (as CHIMERA does, per clap/ext/params.h) then makes the
+wrapper call restartComponent() on a null handler: access violation, the host dies.
+latency_changed() in the same file already guards the call; param_rescan() and tail_changed() did not.
+
+--- a/src/wrapasvst3.cpp
++++ b/src/wrapasvst3.cpp
+@@ -1138,7 +1138,9 @@ void ClapAsVst3::param_rescan(clap_param_rescan_flags flags)
+     }
+   }
+
+-  this->componentHandler->restartComponent(vstflags);
++  // CHIMERA patch: a host may load state before it sets a component handler (the Steinberg
++  // validator's "Parameter Bypass persistence" test does) - latency_changed() already checks
++  if (this->componentHandler) this->componentHandler->restartComponent(vstflags);
+ }
+
+ void ClapAsVst3::param_clear(clap_id param, clap_param_clear_flags flags)
+@@ -1202,7 +1204,8 @@ void ClapAsVst3::latency_changed()
+ void ClapAsVst3::tail_changed()
+ {
+   // TODO: this could also be kIoChanged, we have to check this
+-  this->componentHandler->restartComponent(Vst::RestartFlags::kLatencyChanged);
++  if (this->componentHandler)  // CHIMERA patch: as in latency_changed()
++    this->componentHandler->restartComponent(Vst::RestartFlags::kLatencyChanged);
+ }
+
+ void ClapAsVst3::mark_dirty()
