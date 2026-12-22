@@ -15,6 +15,12 @@ in Fortran; the slow ones can run live in ngspice.
 - Fixed latency: 346 samples at 44.1 kHz, 366 at 48 kHz, 532 at 96 kHz
 - Sample-exact bypass, and a DELTA switch to hear only what is removed
 
+## Download
+
+Get the zip from [Releases](https://github.com/vanishingcrystals/CHIMERA/releases) and follow `INSTALL.txt`. Windows
+10 or 11, 64-bit. The download uses the built-in circuit models; running circuits live in ngspice needs a
+build from source.
+
 ## Controls
 
 | Control | Range | What it does |
