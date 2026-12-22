@@ -1,0 +1,22 @@
+# DarkBASIC Pro DLLs that go beside CHIMERA_gui.exe
+# <file name><TAB><source folder>
+dbprocore.dll	C:\DarkBasicPro\Compiler\plugins
+DBProSetupDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProCameraDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProSystemDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProTextDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProMemblocksDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProImageDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProSpritesDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProInputDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProBasic2DDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProVectorsDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProBasic3DDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProBitmapDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProSoundDebug.dll	C:\DarkBasicPro\Compiler\plugins
+DBProLightDebug.dll	C:\DarkBasicPro\Compiler\plugins
+ConvX.dll	C:\DarkBasicPro\Compiler\plugins
+Conv3DS.dll	C:\DarkBasicPro\Compiler\plugins
+ConvMDL.dll	C:\DarkBasicPro\Compiler\plugins
+ConvMD2.dll	C:\DarkBasicPro\Compiler\plugins
+ConvMD3.dll	C:\DarkBasicPro\Compiler\plugins

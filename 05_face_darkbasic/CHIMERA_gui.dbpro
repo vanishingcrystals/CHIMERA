@@ -1,0 +1,64 @@
+; **** Dark BASIC Professional Project File ****
+version=DBP1.00
+project name=CHIMERA
+
+
+
+; **** source file information ****
+main=CHIMERA_gui.dba
+; chimera_layout.dba is pulled in by #INCLUDE inside CHIMERA_gui.dba (keep both in this folder).
+; The compiler only needs to read the final source from this entry - the editor
+; handles include files, concatenation, etc.
+final source=_Temp.dbsource
+
+; The editor will replace any references to %temp in the EXE path/filename
+executable=CHIMERA_gui.exe
+
+; **** Executable Information  ***
+; build types: exe, media, installer,alone
+; exe: no media. The Face loads its images at run time from gui\1x\ beside the exe (the plugin
+; folder is its working directory), so nothing is packed into the exe.
+build type=exe
+
+; ** Media file compression **
+compression=NO
+; ** Media file encryption **
+encryption=NO
+; ** Display the card options screen window? **
+card options window=NO
+
+; **** debugger information ****
+; If the editor sets this to yes, it is running in debug mode
+CLI=NO
+
+; **** display mode information ****
+app title=CHIMERA
+; graphics mode options: fullscreen, window, desktop,fulldesktop, hidden
+; hidden: no start-up window at all (with fulldesktop DBPro shows a desktop-sized window for a
+; moment before the Face's first statement); the Face opens its own 1255 x 460 window when shown.
+; tools\compile_face.ps1 sets the same mode in headless builds.
+graphics mode=hidden
+fullscreen resolution=640x480x16
+; arbitrary sizes are valid for windowed mode
+window resolution=640x480
+
+; **** External Files Information ****
+; **** Media ****
+media root path=
+
+; **** Icons ****
+icon1=vanishingcrystals.ico
+
+; **** Cursors ****
+
+; **** Version Info ****
+VerComments=
+VerCompany=Vanishing Crystals
+VerFileDesc=CHIMERA true-peak limiter GUI (Face)
+VerFileNumber=v2.1
+VerInternal=
+VerCopyright=
+VerTrademark=
+VerFilename=
+VerProduct=CHIMERA
+VerProductNumber=v2.1
