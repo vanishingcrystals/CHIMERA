@@ -77,8 +77,6 @@ The path to Steinberg's VST3 validator is set at the top of `build_win64.ps1`.
 
 ## Known limits
 
-- Tested with clap-validator (0 failures), Steinberg's VST3 validator (47 of 47) and purpose-built
-  test hosts, but not yet in a real DAW. Real mouse input is not covered by the tests either.
 - A mathematically ideal reconstruction can read over the ceiling on material with strong energy near
   the top of the band: up to 1.35 dB in the harshest synthetic test.
 - The window has one size, 1255 × 460, scaled by Windows.
