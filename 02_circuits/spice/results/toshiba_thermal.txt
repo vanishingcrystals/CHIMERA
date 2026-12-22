@@ -1,0 +1,1 @@
+RESULT toshiba_thermal PHEAT=60W melt flag on at 6.76907 s, off at 39.3072 s, slug Tmax=243.25 K, sensor at cold plate=3.35528 V

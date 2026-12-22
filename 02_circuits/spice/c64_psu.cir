@@ -1,0 +1,64 @@
+* P1  C64 power tree (schematic 326106 sheet 1, ASSY 250407) with bend B-P1 "rail starve"
+* Source: 9 VAC from the external brick on CN7 pins 7/6, fuse F1 1 A, C21 0.22u across.
+* CR4 VM08 bridge -> C19 2200u -> +9 UNREG and VR2 7805 ("CAN +5").
+* Charge pump CR6/CR5 (1N4001) + C90 470u -> C88 470u -> VR1 7812 -> +12 (SID VDD).
+* Bend B-P1: a series pot RSTARVE between C88 and the 7812 input (voltage-drop bend).
+* ASSUMED (not on the schematic): brick winding resistance 0.6 ohm, leakage 1 mH, 60 Hz mains,
+* loads: +12 25 mA, CAN+5 150 mA, +9 UNREG 10 mA.
+.include lib/parts.lib
+.param RSTARVE=0.01 ILOAD12=25m ILOAD5=150m
+Vac   acs 0 SIN(0 {9*sqrt(2)} 60)
+Rw    acs acr 0.6
+Lw    acr ac7 1m
+* pin 6 is the return of the winding
+Rret  ac6 0 1e-3
+C21   ac7 ac6 0.22u
+* CR4 bridge: pin4 = ac7 side (right), pin6 = ac6 side, pin1 = +, pin3 = - (ground)
+D1 ac7 unreg DVM08
+D2 ac6 unreg DVM08
+D3 0 ac7 DVM08
+D4 0 ac6 DVM08
+* the bridge minus pin is board ground; the winding floats relative to it
+Rflt  ac6 0 1meg
+C19   unreg 0 2200u IC=0
+C95   unreg 0 0.1u
+Iunr  unreg 0 10m
+XVR2  unreg can5 0 REG78 params: VNOM=5 VDROP=2.0 IQ=5m
+C102  can5 0 10u
+C103  can5 0 0.1u
+Ican5 can5 0 {ILOAD5}
+* charge pump
+C90   j ac7 470u IC=0
+DCR6  unreg j D1N4001
+DCR5  j c88 D1N4001
+C88   c88 0 470u IC=0
+C89   c88 0 0.1u
+Rstarve c88 in12 {RSTARVE}
+Cin12 in12 0 0.1u
+XVR1  in12 p12 0 REG78 params: VNOM=12 VDROP=2.0 IQ=5m
+C57   p12 0 10u
+C59   p12 0 0.22u
+Ip12  p12 0 {ILOAD12}
+.tran 20u 2.0 0 20u uic
+.control
+set wr_singlescale
+set wr_vecnames
+foreach rs 0.01 120 220 330
+  alterparam RSTARVE=$rs
+  reset
+  run
+  meas tran unreg_avg avg v(unreg) from=1.5 to=2.0
+  meas tran unreg_min min v(unreg) from=1.5 to=2.0
+  meas tran in12_avg avg v(in12) from=1.5 to=2.0
+  meas tran in12_min min v(in12) from=1.5 to=2.0
+  meas tran p12_avg avg v(p12) from=1.5 to=2.0
+  meas tran p12_min min v(p12) from=1.5 to=2.0
+  meas tran p12_max max v(p12) from=1.5 to=2.0
+  meas tran can5_avg avg v(can5) from=1.5 to=2.0
+  echo "RESULT c64_psu RSTARVE=$rs unreg_avg=$&unreg_avg unreg_min=$&unreg_min in12_avg=$&in12_avg in12_min=$&in12_min p12_avg=$&p12_avg p12_min=$&p12_min p12_max=$&p12_max can5_avg=$&can5_avg" >> results/c64_psu.txt
+  set fn = results/c64_psu_rs{$rs}.dat
+  wrdata $fn v(unreg) v(in12) v(p12) v(can5)
+end
+quit
+.endc
+.end

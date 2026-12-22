@@ -1,0 +1,33 @@
+% Sheet 12 -- T4 heat path, Red Mercury slug, Toshiba NTC sensing = CHIMERA MELT
+\sheet{12}{T4 -- HEAT PATH, RED MERCURY SLUG, NTC SENSING (MELT)}{Tertiary board: Toshiba power module heat path and the 10 kOhm NTC of service manual SVM-13050-6 p. 58 (Steinhart-Hart fit, 87 mK over 0..100 C). Fused part: the Red Mercury slug (fictional; CHIMERA constants 20.2 g/cm$^3$, melting point 235.65 K).\\CHIMERA: the MELT state (warming, liquid fraction, the micro's melt flag).}{Netlists: spice/toshiba\_thermal.cir (stand-alone), spice/frankenboard\_tierB.cir (fused, live in the plugin). Measured at 60 W: flag on at 6.77 s, fully liquid at about 15 s, flag off 18 s after the heat stops.}{Electrical analogue: volts = kelvin, amps = watts, farads = J/K, ohms = K/W. ASSUMED: slug 1 cm$^3$ (20.2 g), specific heat 0.14 J/(g K) and latent heat 11.4 J/g (mercury's), cold plate held at 225.65 K, heatsink 20 J/K, R 3.0 / 0.1 / 0.5 K/W. Latent heat in enthalpy form: the slug's temperature is a function of its enthalpy, flat at 235.65 K while it melts. Heat in: P = MELT x 0.969 x I$^2$ (60 W at 7.87 A and MELT 100 \%). The NTC is used below its tabulated range (extrapolated: 612k at 225.65 K, 309k at 235.65 K) in a 300k divider from 5 V; the comparator sets at 2.545 V and clears at 2.616 V. MELT state m = 0.5 (warming fraction) + 0.5 (liquid fraction) drives the tilt (sheet 4, B-P5), the twin's voice and velvet, and the rail starve (sheet 2).}
+\vspace*{16mm}
+\begin{center}
+\begin{circuitikz}[scale=1.3, transform shape, line width=0.7pt]
+  \draw (0,1.5) node[ground]{} to[I, l={P\textsubscript{heat} = MELT 0.969 I\textsuperscript{2}}] (0,6) coordinate(hs);
+  \draw (hs) -- (2.6,6) coordinate(h1);
+  \draw (h1) to[C, l={20 J/K*}, *-] (2.6,3.5) node[ground]{};
+  \node[lbl, anchor=south] at (2.6,6.2) {heatsink};
+  \draw (h1) -- (4.4,6) to[R, l={3.0 K/W*}] (4.4,3.5) -- (4.4,3.2) coordinate(cp1);
+  \draw (4.4,6) to[R, l={0.1 K/W*}] (8,6) coordinate(rm);
+  \node[blk, minimum width=34mm, minimum height=20mm, anchor=north] (slug) at (8,5.4) {Red Mercury slug\\enthalpy H, T(H)\\flat at 235.65 K};
+  \draw (rm) -- (slug.north);
+  \draw (rm) -- (11,6) to[R, l={0.5 K/W*}] (11,3.5) -- (11,3.2) coordinate(cp2);
+  \draw (cp1) -- (11,3.2);
+  \draw (7.7,3.2) to[V, l={225.65 K cold plate}] (7.7,0.8) node[ground]{};
+  % sensing
+  \draw (rm) -- (13.2,6);
+  \draw[dashed] (13.2,6) -- (15.4,6);
+  \node[lbl, note, anchor=south] at (14.3,6) {thermal contact};
+  \draw (16.4,9.0) node[vcc]{+5\,V} to[R, l={300k}] (16.4,6.6) coordinate(vs);
+  \draw (vs) to[thR, l_={NTC 10k at 25 C}] (16.4,3.6) node[ground]{};
+  \draw[dashed] (15.4,6) -- (15.9,5.1);
+  \draw (vs) to[short, *-] (18.6,6.6) -- (18.6,6.1) coordinate(ip);
+  \draw (21,5.6) node[op amp, noinv input up](cmp){};
+  \draw (ip) |- (cmp.+);
+  \draw (cmp.-) -- ++(-0.6,0) -- ++(0,-0.8) to[V, l={2.545 / 2.616 V}] ++(0,-1.8) node[ground]{};
+  \node[lbl, anchor=south, align=center] at ([yshift=4mm]cmp.up) {comparator with hold band\\(the micro's ADC)};
+  \draw (cmp.out) -- ++(1,0) node[right, lbl]{melt flag};
+  \draw[fusewire, -{Latex}] (slug.south) -- ++(0,-0.4) -| (12.6,1.4) node[below, lbl, fuse, align=center]{T, liquid fraction $\rightarrow$ MELT state m\\(sheets 2, 4, 9)};
+\end{circuitikz}
+\end{center}
+\newpage

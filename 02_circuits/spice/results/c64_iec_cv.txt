@@ -1,0 +1,1 @@
+RESULT c64_iec_cv tau_measured=0.0150087 expected=(RBUS||Rin)*CBUS=15.01ms final_at_100ms=4.8282 (5V step with 100k listener load -> 4.84 V)

@@ -1,0 +1,3 @@
+RESULT toshiba_inverter f=30 Vdc_avg=237.603 Vdc_min=233.413 Iphase_rms=1.9802 Iin_rms=4.06586 Vab_rms(all harmonics)=137.714
+RESULT toshiba_inverter f=60 Vdc_avg=224.937 Vdc_min=218.671 Iphase_rms=2.35953 Iin_rms=6.72604 Vab_rms(all harmonics)=159.665
+RESULT toshiba_inverter f=90 Vdc_avg=220.387 Vdc_min=213.161 Iphase_rms=2.33469 Iin_rms=7.86943 Vab_rms(all harmonics)=185.418

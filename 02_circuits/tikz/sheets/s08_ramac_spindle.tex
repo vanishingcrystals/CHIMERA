@@ -1,0 +1,37 @@
+% Sheet 8 -- R1 IBM 350 spindle drive and record-start heads = CHIMERA control tick, RPM
+\sheet{08}{R1 -- RAMAC SPINDLE DRIVE (RPM, CONTROL TICK)}{Secondary board: IBM 350 disk-array drive: "conventional capacitor-start, induction-run motor", 1.5 hp, 220 V, 60 cycles; 1200 rpm (Noyes \& Dickinson 1957; CE manual). Five record-start heads read a magnet on the top dummy disk: one pulse every 10 ms.\\CHIMERA: the record-start pulses clock the Toshiba micro (sheet 11).}{Netlist: spice/ramac\_motor.cir (torque-slip characterisation). Load 2.281 N m gives the measured 1188.96 rpm (50.46 ms per revolution, decoded from the restoration team's LeCroy traces). $\pm$10 \% supply: 1186.6 / 1190.7 rpm, 0.35 \% (paper: under 1 \%). Spin-up of 52 disks (J = 4.83 kg m$^2$): 59.9 s (paper: under a minute).}{Running condition: double-revolving-field equivalent circuit of the main winding; R1, X1, R2, X2, XM are ASSUMED textbook values scaled to a 1.5 hp 220 V machine (the 350's motor data are not in the documents obtained). Near synchronism: T = 266.5 s $-$ 0.198 N m. Bend B-R1 (the RPM switch): 1200 = 6 poles at 60 Hz (stock); 3600 = pole-change rewiring to 2 poles (pole change is one of the capacity-control methods listed by Kuroda 1981); 7200 = 2 poles fed at 120 Hz by the Toshiba inverter driven past its 90 Hz top. Simulation only: real 24-inch disks would not survive 7200 rpm. Load coupling: TL = 2.281 (1 + 0.6 load) N m, so heavy limiting slows the tick by up to about 0.4 \%.}
+\vspace*{14mm}
+\begin{center}
+\begin{circuitikz}[scale=1.3, transform shape, line width=0.7pt]
+  \node[font=\small\bfseries, anchor=west] at (0,10.2) {Main winding, running (start winding and capacitor switched out by the centrifugal switch)};
+  \draw (0,4) to[sV, l={220\,V, 60\,Hz}] (0,8);
+  \draw (0,8) to[R, l={$R_1$ 1.5\,\ohm*}] (2.6,8) to[L, l={$X_1$ 1.9\,\ohm*}] (5.2,8) coordinate(c);
+  % forward half
+  \draw (c) -- (6.4,8) coordinate(f1);
+  \draw (f1) to[L, l_={$0.5 X_M$}] (6.4,6) coordinate(d);
+  \draw (f1) -- (9.2,8) to[R, l={$0.5 R_2 / s$}] (9.2,6.8) to[L, l={$0.5 X_2$}] (9.2,6) -- (d);
+  \node[lbl, anchor=west] at (9.9,7) {forward field};
+  % backward half
+  \draw (d) to[L, l_={$0.5 X_M$}] (6.4,4) coordinate(e);
+  \draw (d) -- (9.2,6) ;
+  \draw (6.4,6) -- (12.2,6) to[R, l={$0.5 R_2 / (2 - s)$}] (12.2,4.8) to[L, l={$0.5 X_2$}] (12.2,4) -- (e);
+  \node[lbl, anchor=west] at (12.9,5) {backward field};
+  \draw (e) -- (0,4);
+  \node[lbl, anchor=west, align=left] at (0,2.4) {T = (P\textsubscript{gf} $-$ P\textsubscript{gb}) / $\omega_s$,\quad $\omega_s$ = 2$\pi$ 60 / 3 rad/s\\* R1 = 1.5, X1 = 1.9, R2 = 2.1, X2 = 1.9, XM = 45 ohm (assumed)};
+  % mechanics and heads
+  \node[blk, minimum width=50mm] (disk) at (19.5,7.5) {52 disks, J = 4.83 kg m$^2$\\J d$\omega$/dt = T(s) $-$ T\textsubscript{L}};
+  \draw[dashed, thick, -{Latex}] (14.6,7.5) -- (disk.west);
+  \node[lbl, note, anchor=south] at (15.6,7.5) {shaft};
+  \foreach \k in {0,...,4}{
+    \draw (17.4+\k*1.05,4.4) circle (0.32);
+    \node[lbl, font=\ttfamily\scriptsize] at (17.4+\k*1.05,4.4) {\k};
+  }
+  \node[lbl, anchor=north] at (19.5,3.9) {record-start heads 0..4 (8.03.04)};
+  \draw[dashed] (disk.south) -- (19.5,4.75);
+  \node[bendmark, fit={(22.6,8.6) (25.6,10.4)}] {};
+  \node[bendlabel, align=center] at (24.1,9.5) {B-R1: RPM\\1200 / 3600 / 7200};
+  \draw[color=bend] (24.1,8.6) -- (22.1,7.9);
+  \draw[fusewire, -{Latex}] (19.5,3.1) -- (19.5,2.0) node[below, lbl, fuse, align=center]{5 pulses per revolution: 100 / 300 / 600 Hz\\= decision ticks of the Toshiba micro};
+\end{circuitikz}
+\end{center}
+\newpage

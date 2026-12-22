@@ -1,0 +1,2 @@
+RESULT ramac_readamp HPF f_-3dB=120.049 gain_60Hz_dB=-8.4921 gain_1kHz_dB=-0.0516925
+RESULT ramac_readamp 1kHz(L) env=0.986309  60Hz(R) env=0.303111  OR(common) env=0.986309

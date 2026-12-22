@@ -1,0 +1,73 @@
+* CHIMERA frankenboard, Tier B: the slow, physical parts of the fused boards, run by the plugin
+* through shared ngspice on its own background thread.  The audio engine feeds three EXTERNAL
+* sources and reads back node voltages at every control tick.
+*   ext_load  : 0..1  limiter work (sustained gain reduction above threshold, normalised)
+*   ext_melt  : 0..1  MELT knob
+*   ext_freq  : 30..90 Hz  Toshiba inverter output frequency (release engine)
+* Read back: p12 (C64 +12 rail), rm (Red Mercury slug K), frac (liquid fraction), mflag
+* (micro's melt flag), wsp (RAMAC spindle angular speed, rad/s), iinv (inverter input current A).
+* Sub-circuits are the stand-alone testbenches of this folder reduced to their slow states.
+* Every EXTERNAL source carries "dc 0": ngspice-42 adds the DC value to the value returned by
+* GetVSRCData (found in testing: "dc 60" plus a returned 90 gave 150).  Manual 4.1.9 is silent.
+* The plugin writes the .ic, .save and .tran cards itself (chunked transient, see cx_tierb.F90).
+.include lib/parts.lib
+Vload ext_load 0 dc 0 external
+Vmelt ext_melt 0 dc 0 external
+Vfreq ext_freq 0 dc 0 external
+* ---------------- C64 power tree (P1) with the rail-starve bend B-P1 tied to MELT -------------
+Vac   acs 0 SIN(0 {9*sqrt(2)} 60)
+Rw    acs ac7 0.6
+Rret  ac6 0 1e-3
+D1 ac7 unreg DVM08
+D2 ac6 unreg DVM08
+D3 0 ac7 DVM08
+D4 0 ac6 DVM08
+C19   unreg 0 2200u
+Iunr  unreg 0 10m
+XVR2  unreg can5 0 REG78 params: VNOM=5 VDROP=2.0 IQ=5m
+C102  can5 0 10u
+Ican5 can5 0 150m
+C90   j ac7 470u
+DCR6  unreg j D1N4001
+DCR5  j c88 D1N4001
+C88   c88 0 470u
+* starve pot: 0..220 ohm with MELT; SID Idd 25 mA rising to its 40 mA datasheet maximum with load
+Bstarve c88 in12 I={(V(c88)-V(in12))/(0.5+220*V(ext_melt))}
+Cin12 in12 0 0.1u
+XVR1  in12 p12 0 REG78 params: VNOM=12 VDROP=2.0 IQ=5m
+C57   p12 0 10u
+Bsid  p12 0 I={25m+15m*V(ext_load)}
+* ---------------- Toshiba inverter current (Tier C table from toshiba_inverter.cir) ----------
+* input current at full load: 4.07 A @30 Hz, 6.73 A @60 Hz, 7.87 A @90 Hz; scaled by the load
+Biinv iinv 0 V={V(ext_load)*pwl(V(ext_freq), 30,4.07, 60,6.73, 90,7.87)}
+* transistor dissipation, MELT-scaled: 60 W at 7.87 A full load and MELT = 1
+Bheat 0 hs I={V(ext_melt)*0.969*V(iinv)*V(iinv)}
+* ---------------- heat path + Red Mercury slug (T4, enthalpy form) ----------------------------
+.param TCOLD=225.65 TMELT=235.65 CS={20.2*0.14} HL={20.2*11.4} H1={20.2*0.14*10}
+Chs  hs 0 20
+Rhs  hs cold 3.0
+Vcold cold 0 {TCOLD}
+Ch   h 0 1
+Brm  rm 0 V={V(h) < H1 ? TCOLD+V(h)/CS : (V(h) < H1+HL ? TMELT : TMELT+(V(h)-H1-HL)/CS)}
+Blk  0 h I={(V(hs)-V(rm))/0.1}
+Bhs  hs 0 I={(V(hs)-V(rm))/0.1}
+Bcp  h 0 I={(V(rm)-TCOLD)/0.5}
+Bfl  frac 0 V={min(1,max(0,(V(h)-H1)/HL))}
+.param SHA=1.246302e-03 SHB=2.195715e-04 SHC=1.097619e-07
+Bx   xx 0 V={(SHA-1/max(V(rm),150))/(2*SHC)}
+By   yy 0 V={sqrt(pow(SHB/(3*SHC),3)+V(xx)*V(xx))}
+Bntc rn 0 V={exp(sgn(V(yy)-V(xx))*pow(abs(V(yy)-V(xx)),1/3)-sgn(V(yy)+V(xx))*pow(abs(V(yy)+V(xx)),1/3))}
+Bdiv vs 0 V={5*V(rn)/(V(rn)+300k)}
+Bmelt mflag 0 V={V(vs) < 2.545 ? 1 : (V(vs) > 2.616 ? 0 : V(mfd))}
+Rmf  mflag mfd 1k
+Cmf  mfd 0 1u
+* ---------------- RAMAC spindle (R1): J dw/dt = Te(s) - TL ---------------------------------
+* Te from ramac_motor.cir near synchronism at 220 V: 266.5*s - 0.198 N*m; J = 4.83 kg*m^2
+* TL = 2.281 N*m (measured 1189 rpm) * (1 + 0.6*load); start from the measured running speed.
+.param WS={2*3.141592653589793*60/3}
+Bte  0 wsp I={(266.5*(1-V(wsp)/WS)-0.198 - 2.281*(1+0.6*V(ext_load)))/4.83}
+Cw   wsp 0 1
+.ic v(wsp)={WS*(1-0.0092)} v(h)=0 v(hs)={TCOLD} v(c88)=20.8 v(unreg)=10.3 v(p12)=12 v(in12)=20.8 v(can5)=5
+.options method=gear reltol=3e-3
+.tran 1m 1 0 1m
+.end

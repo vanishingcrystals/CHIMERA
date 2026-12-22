@@ -1,0 +1,44 @@
+% Sheet 7 -- R3 IBM 350 read amplifier = CHIMERA sidechain sensing and LINK
+\sheet{07}{R3 -- RAMAC READ AMPLIFIER (SENSING, LINK)}{Secondary board: IBM 350 read amplifier 8.10.04 (CE manual Fig. 85): push-pull four-stage differential amplifier, OR cathode follower A5, Schmitt trigger C5, AGC capacitor.\\CHIMERA: the two channels take the place of the head's two grids.}{Netlist: spice/ramac\_readamp.cir. Measured: high-pass $-$3 dB at 120.05 Hz, $-$8.49 dB at 60 Hz, $-$0.05 dB at 1 kHz; hold envelopes 0.986 (1 kHz) / 0.303 (60 Hz) / OR 0.986.}{"The plus pulses from first one output and then the other are combined at the OR cathode follower A5" (CE manual). The coupling values are CHOSEN for CHIMERA's 120 Hz sensing filter (two buffered 0.1 uF / 20.6k sections, 77.3 Hz each), because the 350's own interstage values are not legible in the available copy; the hold capacitor is the AGC's 0.1 uF with 100k. What the sensing drives: LINK (how much of the OR envelope each channel's detector sees), the bass weighting of the release zones (sheet 11) and the DELTA monitor's AGC. The brick-wall target itself always uses the full-band oversampled peak: a high-passed target cannot hold a true-peak ceiling without clipping the bass.}
+\vspace*{16mm}
+\begin{center}
+\begin{circuitikz}[scale=1.3, transform shape, line width=0.7pt]
+  \foreach \ch/\y/\nm in {L/8/left, R/3/right}{
+    \draw (0,\y) node[left, lbl]{\nm\ channel} -- (0.4,\y) to[C, l={0.1\,\micro F}] (2.2,\y) coordinate(a\ch);
+    \draw (a\ch) to[R, l_={20.6k}, *-] (2.2,\y-1.6) node[ground]{};
+    \draw (a\ch) -- (2.8,\y) node[buffer, anchor=in, scale=0.6](b\ch){};
+    \draw (b\ch.out) to[C, l={0.1\,\micro F}] (5.6,\y) coordinate(c\ch);
+    \draw (c\ch) to[R, l_={20.6k}, *-] (5.6,\y-1.6) node[ground]{};
+    \draw (c\ch) -- (6.2,\y) node[buffer, anchor=in, scale=0.6](d\ch){};
+    \draw (d\ch.out) -- (8.6,\y) coordinate(s\ch);
+    % push-pull: + and - outputs
+    \draw (s\ch) -- (8.6,\y+0.7) -- (9.2,\y+0.7) node[buffer, anchor=in, scale=0.5](p\ch){};
+    \draw (s\ch) -- (8.6,\y-0.7) -- (9.2,\y-0.7) node[not port, anchor=in, scale=0.5](n\ch){};
+    \node[lbl, font=\ttfamily\scriptsize, anchor=south] at (9.7,\y+0.95) {push};
+    \node[lbl, font=\ttfamily\scriptsize, anchor=north] at (9.7,\y-0.95) {pull};
+    \draw (p\ch.out) to[D*] (12.4,\y+0.7) -- (12.4,\y) coordinate(e\ch);
+    \draw (n\ch.out) to[D*] (12.4,\y-0.7) -- (e\ch);
+    \draw (e\ch) to[C, l={0.1\,\micro F}, *-] (12.4,\y-2.2) node[ground]{};
+    \draw (e\ch) -- (13.8,\y) to[R, l={100k}] (13.8,\y-2.2) node[ground]{};
+    \draw (13.8,\y) -- (16.0,\y) coordinate(env\ch);
+    \node[lbl, anchor=south] at (15.0,\y) {own envelope};
+  }
+  \node[lbl, anchor=south] at (4,9.4) {coupling network = 2nd-order high-pass, 120 Hz};
+  % OR follower
+  \node[blk, minimum width=26mm, minimum height=14mm] (or) at (17.2,5.5) {OR cathode\\follower A5};
+  \draw (11.6,8.7) to[short, *-] (11.6,9.2) -- (16.4,9.2) -- ([xshift=-8mm]or.north);
+  \draw (11.6,3.7) to[short, *-] (11.6,4.6) -- (15.2,4.6) |- ([yshift=-3mm]or.west);
+  \draw (or.east) -- (21.6,5.5) coordinate(orc);
+  \node[lbl, anchor=south] at (20.4,5.5) {OR envelope};
+  % LINK pots
+  \foreach \ch/\y in {L/8, R/3}{
+    \draw (envL) -- (envL) ; 
+  }
+  \draw (envL) -- (21.6,8) to[pR, n=lkL, l_={LINK}] (21.6,5.5);
+  \draw (envR) -- (21.6,3) to[pR, n=lkR, l={LINK}] (21.6,5.5);
+  \draw (lkL.wiper) -- ++(1.0,0) node[right, lbl, align=left]{detector, left:\\(1$-$k) own + k OR};
+  \draw (lkR.wiper) -- ++(1.0,0) node[right, lbl, align=left]{detector, right};
+  \node[draw=fuse, thick, align=left, font=\ttfamily\small, text=fuse, anchor=north west] at (0,-0.4) {CHIMERA: k = LINK / 100 is applied to the full-band |x| at the internal rate (the brick-wall detector);\\the 120 Hz path feeds rho = high-passed / full-band envelope, which weights the release zones toward\\faster release when a gain-reduction event was caused by bass (sheet 11).};
+\end{circuitikz}
+\end{center}
+\newpage

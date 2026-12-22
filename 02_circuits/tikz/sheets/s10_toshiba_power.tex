@@ -1,0 +1,41 @@
+% Sheet 10 -- T1 Toshiba RAS-225PKHV outdoor power stage
+\sheet{10}{T1 -- TOSHIBA INVERTER POWER STAGE (RELEASE SPEED)}{Tertiary board: Toshiba RAS-225PKHV outdoor unit (Toshiba Review 37-7, 1982, sec. 4.1, Fig. 3, Table 1): single-phase 100 V doubled by a capacitor block and a reactor, six isolated power transistors, digital sine-approximation PWM, three-phase 90-185 V, 30-90 Hz, 1.5 kVA, 750 W 2-pole compressor.\\CHIMERA: the output frequency is the release speed; the input current feeds peak-current release and heat.}{Netlist: spice/toshiba\_inverter.cir. Measured at full load (30 / 60 / 90 Hz): bus 237.6 / 224.9 / 220.4 V; fundamental line voltage 88.6 / 126.8 / 171.4 V (V/f law 90 / 137.5 / 185 V); input current 4.07 / 6.73 / 7.87 A rms.}{ASSUMED (not published): reactor 6 mH, capacitor block 2 x 1500 uF, PWM carrier 450 Hz (read from Iida 1981 Fig. 2: about nine pulses per half cycle at 25 Hz and three at 75 Hz), third-harmonic injection with the modulation index capped at 1.15, RC snubbers 100 ohm / 10 nF, compressor as an R-L star sized for the shaft load. With these values the loaded bus sags to about 220 V and 185 V is not reached at 90 Hz (171 V); a stiffer capacitor block would close the gap. The 1981 transistors were bipolar: the "IGBT" of the earlier brief is anachronistic (IGBTs reached the market in 1983-85). Bend B-T1: the carrier generator is re-clocked LTC1799-style; CHIMERA keeps 450 Hz.}
+\vspace*{14mm}
+\begin{center}
+\begin{circuitikz}[scale=1.25, transform shape, line width=0.7pt]
+  % supply and doubler: source between the reactor and the capacitor mid-point
+  \draw (0,5) to[sV, l={100\,V, 50/60\,Hz}] (0,7);
+  \draw (0,7) to[L, l={reactor 6\,mH*}] (3,7) coordinate(acl);
+  \draw (acl) -- (3,8.4) to[D*] (5.6,8.4) coordinate(dp);
+  \draw (acl) -- (3,1.4) to[D*, invert] (5.6,1.4) coordinate(dn);
+  \draw (dp) to[eC, l={1500\,\micro F*}, *-] (5.6,5.0) coordinate(mid);
+  \draw (mid) to[eC, l={1500\,\micro F*}, *-*] (dn);
+  \draw (0,5) -- (2.6,5) (3.4,5) -- (mid);
+  \draw (2.6,5) arc[start angle=180, end angle=0, radius=0.4];
+  \node[lbl, anchor=east] at (5.2,3.3) {capacitor\\block};
+  \draw (dp) -- (20,8.4); \draw (dn) -- (20,1.4);
+  \node[lbl, anchor=south] at (8,8.4) {DC bus $\approx$ 2 x 141 V};
+  % six switches
+  \foreach \ph/\x in {U/9,V/12.5,W/16}{
+    \draw (\x,8.4) to[cspst, l={}] (\x,6.2) coordinate(o\ph);
+    \draw (o\ph) to[cspst] (\x,4.0) -- (\x,1.4);
+    \draw (\x,8.4) -- (\x+0.9,8.4) to[D*, invert] (\x+0.9,6.2) -- (o\ph);
+    \draw (o\ph) -- (\x+0.9,6.2) to[D*, invert] (\x+0.9,4.0) -- (\x,4.0);
+    \draw (o\ph) to[short, *-] (\x-0.8,6.2) -- (\x-0.8,5.2) node[below, lbl]{\ph};
+  }
+  \node[lbl, anchor=north] at (12.5,1.0) {six isolated power transistors (bipolar, 1981) with free-wheel diodes};
+  % motor
+  \node[blk, minimum width=32mm, minimum height=20mm] (mot) at (23.2,5.2) {compressor\\750 W, 2-pole\\1800-5400 rpm};
+  \draw (8.2,5.0) -- (8.2,0.4) -- (21.0,0.4) |- ([yshift=-6mm]mot.west);
+  \draw (11.7,5.0) -- (11.7,0.0) -- (21.4,0.0) |- (mot.west);
+  \draw (15.2,5.0) -- (15.2,-0.4) -- (21.8,-0.4) |- ([yshift=6mm]mot.west);
+  % PWM
+  \node[blk, minimum width=52mm, minimum height=14mm] (pwm) at (12.5,11.2) {digital sine-approximation PWM\\(outdoor 4-bit micro), carrier 450 Hz*};
+  \foreach \x in {9,12.5,16}{\draw[dashed] (pwm.south) -- (\x,8.4);}
+  \node[bendmark, fit={(9.5,10.2) (15.5,12.2)}] {};
+  \node[bendlabel, anchor=west] at (15.7,11.9) {B-T1: carrier re-clock};
+  \draw[fusewire, -{Latex}] (pwm.west) -- ++(-1.6,0) node[left, lbl, fuse, align=right]{f\textsubscript{out} 30..90 Hz\\from the micro (sheet 11)};
+  \draw[fusewire, -{Latex}] (20,8.4) -- (21.4,8.4) node[right, lbl, fuse, align=left]{input current I(f, load)\\$\rightarrow$ peak-current release,\\heat (sheets 11, 12)};
+\end{circuitikz}
+\end{center}
+\newpage

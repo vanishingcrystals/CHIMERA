@@ -1,0 +1,2 @@
+RESULT c64_reset556 R34=47k (bent: R50=100k when R34=1k) t_release=0.516869 expected=1.1*R34*C24
+RESULT c64_reset556 R34=1k (bent: R50=100k when R34=1k) t_release=0.0114912 expected=1.1*R34*C24

@@ -1,0 +1,56 @@
+% CHIMERA frankenboard -- drawing set.  Compile with xelatex (fontspec, circuitikz 1.6+).
+\documentclass[11pt]{article}
+\usepackage[a3paper,landscape,margin=12mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{D-DIN}[Path=../../06_gui_assets/CHIMERA_GUI_v1.2/fonts/, Extension=.otf, BoldFont=D-DIN-Bold, ItalicFont=D-DIN-Italic]
+\setmonofont{IBMPlexMono}[Path=../../06_gui_assets/CHIMERA_GUI_v1.2/fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-SemiBold]
+\usepackage[siunitx,european resistors,american inductors,straightvoltages]{circuitikz}
+\usepackage{xcolor}
+% plain unit shorthands for labels (siunitx keeps its own versions inside \si{})
+\providecommand{\ohm}{}\renewcommand{\ohm}{\ensuremath{\Omega}}
+\providecommand{\micro}{}\renewcommand{\micro}{\ensuremath{\mu}}
+\providecommand{\farad}{}\renewcommand{\farad}{F}
+\providecommand{\henry}{}\renewcommand{\henry}{H}
+\usepackage{tabularx}
+\usetikzlibrary{fit,positioning,calc,arrows.meta}
+\usepackage{array}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{1E1C19}
+\definecolor{bend}{HTML}{B4362B}
+\definecolor{fuse}{HTML}{2E5D8A}
+\definecolor{note}{HTML}{6B655C}
+\ctikzset{bipoles/thickness=1, monopoles/ground/thickness=1, resistors/scale=0.8,
+          capacitors/scale=0.8, inductors/scale=0.8, diodes/scale=0.8, sources/scale=0.9}
+\tikzset{bendmark/.style={draw=bend, dashed, thick, rounded corners=2pt},
+         bendlabel/.style={text=bend, font=\ttfamily\small\bfseries},
+         fusewire/.style={draw=fuse, very thick},
+         lbl/.style={font=\ttfamily\small, align=center},
+         blk/.style={draw, thick, minimum width=30mm, minimum height=12mm, align=center, font=\small}}
+% sheet frame: #1 sheet no, #2 title, #3 board, #4 sources, #5 notes
+\newcommand{\sheet}[5]{%
+  \noindent\begin{tikzpicture}[remember picture, overlay]
+    \coordinate (SE) at ([xshift=-10mm,yshift=10mm]current page.south east);
+    \coordinate (SW) at ([xshift=10mm,yshift=10mm]current page.south west);
+    \draw[ink, thick] (SW) rectangle ([xshift=-10mm,yshift=-10mm]current page.north east);
+    \draw[ink, thick] (SE) rectangle ++(-215mm,46mm);
+    \draw[ink] ([xshift=-215mm,yshift=36mm]SE) -- ([yshift=36mm]SE);
+    \node[anchor=west, font=\Large\bfseries, ink] at ([xshift=-212mm,yshift=41mm]SE) {#2};
+    \node[anchor=east, font=\ttfamily\small, ink] at ([xshift=-3mm,yshift=41mm]SE) {SHEET #1 / 12};
+    \node[anchor=north west, font=\small, ink, text width=150mm] at ([xshift=-212mm,yshift=34mm]SE) {#3\\[1.5mm]\textcolor{note}{\footnotesize #4}};
+    \node[anchor=north east, font=\ttfamily\small, ink, align=right] at ([xshift=-3mm,yshift=34mm]SE) {CHIMERA\\VANISHING\\CRYSTALS};
+    \node[anchor=south west, font=\footnotesize, note, text width=165mm] at ([xshift=3mm,yshift=3mm]SW) {#5};
+  \end{tikzpicture}}
+\begin{document}
+\input{sheets/s01_overview}
+\input{sheets/s02_c64_psu}
+\input{sheets/s03_c64_reset}
+\input{sheets/s04_c64_sid}
+\input{sheets/s05_c64_iec}
+\input{sheets/s06_ramac_servo}
+\input{sheets/s07_ramac_readamp}
+\input{sheets/s08_ramac_spindle}
+\input{sheets/s09_ramac_twin}
+\input{sheets/s10_toshiba_power}
+\input{sheets/s11_toshiba_micro}
+\input{sheets/s12_thermal}
+\end{document}

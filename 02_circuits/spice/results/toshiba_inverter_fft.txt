@@ -1,0 +1,3 @@
+RESULT toshiba_inverter_fft f=30 Vab_fund_rms=88.6 V (V/f law target 90.0 V) Ia_fund_rms=1.94 A
+RESULT toshiba_inverter_fft f=60 Vab_fund_rms=126.8 V (V/f law target 137.5 V) Ia_fund_rms=2.31 A
+RESULT toshiba_inverter_fft f=90 Vab_fund_rms=171.4 V (V/f law target 185.0 V) Ia_fund_rms=2.29 A

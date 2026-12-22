@@ -1,0 +1,49 @@
+% Sheet 2 -- P1 C64 power tree with bend B-P1
+\sheet{02}{P1 -- C64 POWER TREE}{Primary board: Commodore 64, ASSY 250407, schematic 326106 sheet 1.\\Feeds every fused board: +12 V (SID V\textsubscript{DD}, TWIN voice follower), CAN +5 V, +9 V unregulated.}{Netlist: spice/c64\_psu.cir (stand-alone), spice/frankenboard\_tierB.cir (fused). Measured: +12 V = 11.999 V, pump 20.87 V; 7812 drops out above about 200 ohm of starve.}{Part values as printed on 326106. ASSUMED: brick winding 0.6 ohm and 1 mH, 60 Hz mains, loads 25 mA (SID Idd typ, MOS 6581 datasheet) / 150 mA / 10 mA. Bend B-P1 (voltage-drop bend): a pot in series with the 7812 input; CHIMERA sets it to 0.5 + 220 ohm x MELT and loads the rail with 25..40 mA as the limiter works. The rail sets the headroom of the TWIN voice (sheet 4).}
+\vspace*{18mm}
+\begin{center}
+\begin{circuitikz}[scale=1.12, transform shape, line width=0.7pt]
+  % brick winding and input filter
+  \draw (0,2) to[sV, l={9\,V\textsubscript{AC} (CN7 7/6)}] (0,8);
+  \draw (0,8) to[R, l={$R_w$ 0.6\,\ohm*}] (2.6,8) to[fuse, l={F1 1\,A}] (4.6,8) -- (6.5,8) coordinate(A);
+  \draw (0,2) -- (11.5,2) coordinate(B);
+  \draw (5.4,8) to[C, l_={C21 0.22\,\micro\farad}, *-*] (5.4,2);
+  % CR4 VM08 bridge (diamond)
+  \coordinate (L) at (7.5,5); \coordinate (Rv) at (10.5,5); \coordinate (T) at (9,6.5); \coordinate (Bt) at (9,3.5);
+  \draw (A) -- (6.5,5) -- (L);
+  \draw (B) -- (11.5,5) -- (Rv);
+  \draw (L) to[D*] (T);  \draw (Rv) to[D*] (T);
+  \draw (Bt) to[D*] (L); \draw (Bt) to[D*] (Rv);
+  \node[lbl] at (9,5) {CR4\\[-1pt]VM08};
+  \draw (Bt) -- (9,3) node[ground]{};
+  % +9 V unregulated rail
+  \draw (T) -- (9,9.5) coordinate(U) -- (24.5,9.5);
+  \node[lbl, above] at (18.5,9.5) {+9\,V UNREG};
+  \draw (13,9.5) to[eC, l_={C19 2200\,\micro\farad}, *-] (13,6.8) node[ground]{};
+  \draw (15,9.5) |- (15.6,7.4) node[draw, thick, minimum width=16mm, minimum height=10mm, align=center, anchor=west](vr2){7805\\VR2};
+  \draw (vr2.south) -- ++(0,-0.3) node[ground]{};
+  \draw (vr2.east) -- (23.5,7.4);
+  \node[lbl, above] at (22.3,7.4) {CAN +5\,V};
+  \draw (20,7.4) to[eC, l_={C102 10\,\micro\farad}, *-] (20,5) node[ground]{};
+  % charge pump (CR6, CR5, C90)
+  \draw (A) -- (6.5,12) to[eC, l={C90 470\,\micro\farad}, invert] (11,12) coordinate(J);
+  \draw (11,9.5) to[D*, l={CR6 1N4001}, *-*] (J);
+  \draw (J) to[D*, l={CR5 1N4001}] (13.5,12) coordinate(C88);
+  \draw (C88) to[eC, l_={C88 470\,\micro\farad}, *-] (13.5,14.2) node[ground, rotate=180]{};
+  % bend B-P1 and the 7812
+  \draw (C88) to[pR, l={$R_{\mathrm{starve}}$}] (17,12) coordinate(IN12);
+  \node[bendmark, fit={(14.3,11.1) (16.4,13.2)}] {};
+  \node[bendlabel, anchor=north west] at (14.3,10.9) {B-P1: 0.5 + 220\,\ohm{} $\times$ MELT};
+  \draw (IN12) -- (17.4,12) node[draw, thick, minimum width=16mm, minimum height=10mm, align=center, anchor=west](vr1){7812\\VR1};
+  \draw (vr1.south) -- ++(0,-0.3) node[ground]{};
+  \draw (vr1.east) -- (24.5,12);
+  \node[lbl, above] at (24.2,12) {+12\,V};
+  \draw (21,12) to[eC, l_={C57 10\,\micro\farad}, *-] (21,10.6) node[ground]{};
+  \draw (22.8,12) to[I, l={$I_{\mathrm{SID}}$ 25..40\,mA}, *-] (22.8,10.6) node[ground]{};
+  \draw[fusewire, -{Latex}] (24.5,12) -- (26,12) node[right, lbl, fuse, align=left]{SID V\textsubscript{DD}, TWIN voice\\follower (sheet 4)};
+  \draw[fusewire, -{Latex}] (24.5,9.5) -- (26,9.5) node[right, lbl, fuse, align=left]{cassette motor\\regulator (not used)};
+  \draw[fusewire, -{Latex}] (23.5,7.4) -- (26,7.4) node[right, lbl, fuse, align=left]{IEC CV lines, 556,\\NTC divider (sheets 3, 5, 12)};
+  \node[lbl, note, anchor=west] at (0,0.8) {* assumed, not on 326106};
+\end{circuitikz}
+\end{center}
+\newpage

@@ -1,0 +1,31 @@
+% Sheet 9 -- R4 IBM 350 twin clock oscillators + SID noise LFSR = CHIMERA TWIN velvet
+\sheet{09}{R4 -- RAMAC TWIN OSCILLATORS + SID NOISE LFSR (TWIN)}{Secondary board: IBM 350 disk clock 3.01.01 (CE manual Fig. 82, 86): oscillators 2D6/2F6a and 2F6b, clock-switching trigger 2E7, AK units 2D7a/2D7b. Primary board: 6581 noise generator (23-bit LFSR).\\CHIMERA: the impulse times and signs of the TWIN velvet diffusion.}{Netlist: spice/ramac\_twinosc.cir (XSPICE d\_tff toggle, two clamped two-integrator oscillators). Measured: after a read bit the new oscillator reads $-$0.770 at 1.54 us and $-$0.973 at 2.34 us: it starts at the mid-point heading down, as the manual says.}{"One oscillator is on while the other is off. In writing, one oscillator runs continuously ... In reading, the oscillators are controlled by the recorded bits. Each bit read switches one oscillator off and the other on" (Noyes \& Dickinson 1957). Bit period 11 us (100 characters + 1200 us gap in 10 ms; 8 bit times per character). CHIMERA divides the time base by 45 (2.02 kHz) and takes its "read bits" from the SID noise LFSR (taps 22 and 17, reset 0x7FFFF8); read bits are spaced 1.37 bit times (CHOSEN, so they fall off the clock grid). Each upward crossing of the active oscillator is one velvet impulse, its sign the current LFSR bit, its weight exp($-$t / tau); tau = 12 ms solid, 30 ms liquid (sheet 12), blended by the liquid fraction.}
+\vspace*{16mm}
+\begin{center}
+\begin{circuitikz}[scale=1.3, transform shape, line width=0.7pt]
+  \node[blk, minimum width=38mm, minimum height=16mm] (lfsr) at (2.2,7) {SID noise LFSR\\23 bit, taps 22, 17};
+  \node[lbl, anchor=south] at (lfsr.north) {6581 (primary board)};
+  \draw[fusewire] (lfsr.east) -- (5.2,7);
+  \node[lbl, anchor=south] at (4.8,7) {read bits};
+  \node[blk, minimum width=30mm, minimum height=16mm] (tff) at (7.2,7) {clock-switching\\trigger 2E7 (T)};
+  \draw (5.2,7) -- (tff.west);
+  \draw (tff.east) -- (10,7) coordinate(q);
+  \draw (q) |- (11,8.8) node[blk, anchor=west, minimum width=26mm](aka){AK 2D7a};
+  \draw (q) |- (11,5.2) node[blk, anchor=west, minimum width=26mm](akb){AK 2D7b};
+  \node[blk, anchor=west, minimum width=40mm, minimum height=14mm](oa) at (15,8.8) {oscillator A\\2D6 / 2F6a};
+  \node[blk, anchor=west, minimum width=40mm, minimum height=14mm](ob) at (15,5.2) {oscillator B\\2F6b};
+  \draw (aka.east) -- (oa.west); \draw (akb.east) -- (ob.west);
+  \node[lbl, note, anchor=north] at (12.3,4.3) {AK units hold / release the oscillators};
+  \draw (oa.east) -- (21,8.8) -- (21,7) coordinate(sum);
+  \draw (ob.east) -- (21,5.2) -- (sum);
+  \draw (sum) -- (22,7) node[right, lbl, align=left]{disk clock\\(active oscillator)};
+  \node[lbl, note, anchor=north west, align=left] at (14.6,3.4) {a stopped oscillator is clamped at\\x = 0, dx/dt < 0: it restarts at the\\mid-point and proceeds to the lower half};
+  \draw[fusewire, -{Latex}] (23.4,6.6) -- (23.4,4.4) node[below, lbl, fuse, align=center]{upward crossings\\= velvet impulse times};
+  \node[draw=fuse, thick, align=left, font=\ttfamily\small, text=fuse, anchor=north west] at (0,3.4) {TWIN path (host rate, per channel):\\
+  residual = delayed pre-limiter signal $-$ output\\
+  $\rightarrow$ SID voice (sheet 4) $\rightarrow$ velvet FIR (solid/liquid blend)\\
+  $\rightarrow$ x 0.5 TWIN/100 (inertia 200 ms solid, 50 ms liquid)\\
+  $\rightarrow$ added to the next input sample, ahead of the detector};
+\end{circuitikz}
+\end{center}
+\newpage

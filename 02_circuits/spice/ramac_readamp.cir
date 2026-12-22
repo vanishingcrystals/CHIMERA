@@ -1,0 +1,65 @@
+* R3  IBM 350 read amplifier (CE manual 227-3534-0, 8.10.04, Fig. 85) -> CHIMERA sidechain detector
+* Real circuit: the head feeds the two grids of a push-pull (differential) four-stage amplifier;
+* "the plus pulses from first one output and then the other are combined at the OR cathode
+* follower A5, then shaped at the Schmitt trigger C5"; an AGC samples the output pulses and
+* charges a capacitor that sets the gain of the second stage (C4).
+* CHIMERA use: two channels (L, R) instead of one head.  Each channel: two RC-coupled stages
+* (the inter-stage coupling networks) = 2nd-order high-pass, -3 dB at 120 Hz; push-pull outputs
+* = full-wave rectifier; per-channel cathode follower into a hold capacitor; an OR follower
+* joins both channels.  LINK blends own-channel and OR (common) envelopes.
+* Coupling values are CHOSEN for 120 Hz (the 350's own interstage values are not legible in
+* the copy): each stage 0.1u / 20.6k -> 77.2 Hz, two identical buffered stages -> 120 Hz.
+* Hold: 0.1u (the AGC capacitor value) with 100k discharge -> 10 ms (CHOSEN).
+.param LINK=1.0
+* 1 kHz tone burst on L, 60 Hz bass on R
+VL inl 0 SIN(0 1 1k) AC 1
+VR inr 0 SIN(0 1 60)
+* --- stage 1/2 coupling, channel L
+C1L inl a1l 0.1u
+R1L a1l 0 20.6k
+E1L b1l 0 a1l 0 1
+C2L b1l a2l 0.1u
+R2L a2l 0 20.6k
+E2L hpl 0 a2l 0 1
+* --- channel R
+C1R inr a1r 0.1u
+R1R a1r 0 20.6k
+E1R b1r 0 a1r 0 1
+C2R b1r a2r 0.1u
+R2R a2r 0 20.6k
+E2R hpr 0 a2r 0 1
+* push-pull outputs
+EPL ppl 0 hpl 0 1
+ENL pnl 0 hpl 0 -1
+EPR ppr 0 hpr 0 1
+ENR pnr 0 hpr 0 -1
+* cathode followers modelled as ideal-diode peak followers (a follower conducts only upward)
+Bdl envl 0 I={-max(0,(max(V(ppl),V(pnl))-V(envl)))*1e3}
+Chl envl 0 0.1u
+Rhl envl 0 100k
+Bdr envr 0 I={-max(0,(max(V(ppr),V(pnr))-V(envr)))*1e3}
+Chr envr 0 0.1u
+Rhr envr 0 100k
+* OR cathode follower A5 (common envelope)
+Bor envc 0 I={-max(0,(max(max(V(ppl),V(pnl)),max(V(ppr),V(pnr)))-V(envc)))*1e3}
+Chc envc 0 0.1u
+Rhc envc 0 100k
+* LINK
+Bkl detl 0 V={(1-LINK)*V(envl)+LINK*V(envc)}
+Bkr detr 0 V={(1-LINK)*V(envr)+LINK*V(envc)}
+.control
+ac dec 100 1 100k
+let m=db(v(hpl))
+meas ac f3 when m=-3.0103 rise=1
+meas ac g60 find m at=60
+meas ac g1k find m at=1k
+echo "RESULT ramac_readamp HPF f_-3dB=$&f3 gain_60Hz_dB=$&g60 gain_1kHz_dB=$&g1k" >> results/ramac_readamp.txt
+tran 20u 0.3 uic
+meas tran envl_ss avg v(envl) from=0.2 to=0.3
+meas tran envr_ss avg v(envr) from=0.2 to=0.3
+meas tran envc_ss avg v(envc) from=0.2 to=0.3
+echo "RESULT ramac_readamp 1kHz(L) env=$&envl_ss  60Hz(R) env=$&envr_ss  OR(common) env=$&envc_ss" >> results/ramac_readamp.txt
+wrdata results/ramac_readamp_tran.dat v(hpl) v(hpr) v(envl) v(envr) v(envc)
+quit
+.endc
+.end

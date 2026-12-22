@@ -1,0 +1,22 @@
+% Sheet 5 -- P4 C64 serial (IEC) bus line, bent into a control-voltage line
+\sheet{05}{P4 -- IEC BUS LINE AS CV LINE (PARAMETER DE-ZIPPER)}{Primary board: Commodore 64, schematic 326106 sheet 1 (CN4 serial bus: ATN, CLK, DATA, RESET, GND; RP3 3.3k pull-ups; U8 7406 drivers).\\CHIMERA: every continuous parameter reaches the brain through one of these lines.}{Netlist: spice/c64\_iec\_cv.cir. Measured tau = 15.0087 ms (= (3.3k $\parallel$ 100k) x 4.7 uF); a 5 V step settles to 4.84 V at the listener.}{Stock: open-collector 7406 drivers pull the line low, RP3 pulls it high; the line carries serial data (ATN/CLK/DATA, as the Instructables loader and the 1541 use it). Bend B-P4: the line is driven as an analogue level through the RP3 element and a 4.7 uF capacitor is added at the listener, which turns each line into a symmetric RC: the de-zipper for INPUT, CEILING, TWIN, INERTIA, MELT, SEEK, LINK, BYPASS and DELTA. The 100k listener load is ASSUMED. RPM is a switch and bypasses the line.}
+\vspace*{26mm}
+\begin{center}
+\begin{circuitikz}[scale=1.45, transform shape, line width=0.7pt]
+  \node[font=\small\bfseries, anchor=west] at (0,9.4) {Stock: one line of CN4};
+  \draw (0,7) node[left, lbl]{data} -- (0.6,7) node[not port, anchor=in](d1){};
+  \node[lbl, below] at (d1.south) {U8 7406 (OC)};
+  \draw (d1.out) -- (4,7) coordinate(l1) -- (7,7) node[right, lbl]{DATA (CN4)};
+  \draw (4,8.7) node[vcc]{+5\,V} to[R, l={RP3 3.3k}] (l1);
+  \node[font=\small\bfseries, anchor=west] at (0,5.0) {Bent (B-P4): one line per parameter};
+  \draw (0,1) node[ground]{} to[sV, l={DAC level}] (0,3) -- (0.4,3);
+  \draw (0.4,3) to[R, l={RP3 element 3.3k}] (4,3) coordinate(lis);
+  \draw (lis) to[C, l={4.7\,\micro\farad}, *-] (4,1) node[ground]{};
+  \draw (lis) -- (6.4,3) to[R, l={100k*}, *-] (6.4,1) node[ground]{};
+  \draw (6.4,3) -- (7.6,3) node[right, lbl]{listener (Brain)};
+  \node[bendmark, fit={(3.3,0.9) (4.8,3.4)}] {};
+  \node[bendlabel, anchor=north] at (4.05,0.5) {B-P4: +4.7\,\micro F};
+  \draw[fusewire, -{Latex}] (7.8,1.5) -- (9.4,1.5) node[right, lbl, fuse, align=left]{y += (1 $-$ a)(x $-$ y)\\a = exp($-$1 / ($\tau$ fs))\\$\tau$ = 15.0087 ms};
+\end{circuitikz}
+\end{center}
+\newpage

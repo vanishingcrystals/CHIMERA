@@ -1,0 +1,48 @@
+* R1  IBM 350 spindle drive -> CHIMERA modulation clock (RPM) and control tick
+* Real machine (Noyes & Dickinson 1957; CE manual 227-3534-0): disk array at 1200 rpm driven by a
+* "conventional capacitor-start, induction-run motor", 1.5 hp to accelerate the disks to speed in
+* under a minute, running power under 1 hp, +-10 % supply voltage -> under 1 % speed change;
+* 220 V AC, line frequency 60 cycles.  1200 rpm at 60 Hz -> 6 poles.
+* Measured: 50.46 ms per revolution (1189 rpm, slip 0.92 %) from the restoration team's LeCroy
+* captures in the ed-thelen archive (decoded with tools/lecroy_trc.py).
+* Model: running condition (start winding switched out), double-revolving-field equivalent
+* circuit of the main winding.  Per-phase constants are ASSUMED textbook values scaled to a
+* 1.5 hp 220 V machine: R1=1.5, X1=1.9, R2=2.1, X2=1.9, XM=45 ohm at 60 Hz.
+* (The .control loop hard-codes R2 = 2.1 ohm in the air-gap power lines; keep it equal to the R2 param.)
+* Output: torque-slip characteristic T(s) for the Fortran spindle ODE (Tier C table).
+.param S=0.01 VS=220 FL=60
+.param R1=1.5 X1=1.9 R2=2.1 X2=1.9 XM=45
+.param L1={X1/(2*3.141592653589793*FL)} L2={X2/(2*3.141592653589793*FL)} LM={XM/(2*3.141592653589793*FL)}
+Vs  a 0 AC {VS}
+R1  a b {R1}
+L1  b c {L1}
+* forward field half
+Lmf c d {LM/2}
+R2f c e {R2/(2*S)}
+L2f e d {L2/2}
+* backward field half
+Lmb d 0 {LM/2}
+R2b d g {R2/(2*(2-S))}
+L2b g 0 {L2/2}
+.control
+set svlist = ( 0.002 0.004 0.006 0.008 0.0092 0.01 0.012 0.015 0.02 0.03 0.05 0.08 0.12 0.2 0.3 0.5 0.7 0.9 1.0 )
+foreach vsv 198 220 242
+foreach sv $svlist
+  alterparam S=$sv
+  alterparam VS=$vsv
+  reset
+  ac lin 1 60 60
+  * air-gap powers: P = |I|^2 * R
+  let if2 = mag(i(L2f))^2
+  let ib2 = mag(i(L2b))^2
+  let pgf = if2 * 2.1 /(2*$sv)
+  let pgb = ib2 * 2.1 /(2*(2-$sv))
+  let wsync = 2*pi*60/(6/2)
+  let tq = (pgf - pgb)/wsync
+  let pin = real(v(a)*conj(-i(vs)))
+  echo "TABLE ramac_motor V=$vsv s=$sv T_Nm=$&tq Pin_W=$&pin" >> results/ramac_motor_table.txt
+end
+end
+quit
+.endc
+.end

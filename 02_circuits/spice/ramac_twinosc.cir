@@ -1,0 +1,61 @@
+* R4  IBM 350 self-clocking "twin" oscillators (CE manual 227-3534-0, Disk Clock 3.01.01, Fig. 82/86;
+*     Noyes & Dickinson 1957 "Self-clocking system") -> CHIMERA TWIN impulse clock
+* Real circuit: two timing oscillators, one on while the other is off.  Writing: one oscillator
+* runs continuously.  Reading: every bit read toggles the clock-switching trigger 2E7, which
+* swaps the oscillators through the two AK units 2D7a/2D7b; "the active oscillator always begins
+* its sine wave at the midpoint and proceeds to the lower half" -- the clock re-synchronises to
+* every bit.  Raising the oscillator's control pin to ground level stops it.
+* Model: each oscillator is a two-integrator (LC-equivalent) loop; while stopped, switches clamp
+* its state to (x = 0, dx/dt < 0) so it restarts at the midpoint heading down.  The toggle is an
+* XSPICE d_tff clocked by the read pulses.  Bit period 11 us (100 characters + 1200 us gap in the
+* 10 ms between record-start pulses -> 88 us per character of 8 bit times).
+* CHIMERA: same loop, time base divided by 45 (bit clock 2.02 kHz); the "read bits" come from the
+* SID noise generator's 23-bit LFSR (taps 22 and 17), so the impulse instants are deterministic.
+.param FOSC=90.91k
+.param W={2*3.141592653589793*FOSC}
+* read pulses: irregular data pattern (bits at multiples of 11 us, with gaps)
+Vread rd 0 PWL(0 0 22u 0 22.1u 5 23u 5 23.1u 0 55u 0 55.1u 5 56u 5 56.1u 0 66u 0 66.1u 5 67u 5 67.1u 0
++ 99.3u 0 99.4u 5 100.3u 5 100.4u 0 143u 0 143.1u 5 144u 5 144.1u 0 200u 0)
+Aadc [rd] [rdd] adc1
+.model adc1 adc_bridge(in_low=1.0 in_high=2.0)
+Atff one rdd nul nul q qb tff1
+.model tff1 d_tff(clk_delay=10n set_delay=10n reset_delay=10n)
+Vone onea 0 5
+Aone [onea] [one] adc1
+Vnul nula 0 0
+Anul [nula] [nul] adc1
+Adac [q qb] [qa qba] dac1
+.model dac1 dac_bridge(out_low=0 out_high=1 t_rise=10n t_fall=10n)
+* oscillator A runs when q=0 (qba=1), oscillator B when q=1
+* integrator states: x (output), y = dx/dt / W
+Bxa 0 xa I={V(qba)>0.5 ? W*V(ya) : 0}
+Cxa xa 0 1 IC=0
+Bya 0 ya I={V(qba)>0.5 ? -W*V(xa) : 0}
+Cya ya 0 1 IC=-1
+Sxa xa 0 qa 0 SWCL
+Rya ya ym 1
+Vym ym 0 -1
+Sya ya ym2 qa 0 SWCL
+Vym2 ym2 0 -1
+Bxb 0 xb I={V(qa)>0.5 ? W*V(yb) : 0}
+Cxb xb 0 1 IC=0
+Byb 0 yb I={V(qa)>0.5 ? -W*V(xb) : 0}
+Cyb yb 0 1 IC=-1
+Sxb xb 0 qba 0 SWCL
+Syb yb ym3 qba 0 SWCL
+Vym3 ym3 0 -1
+.model SWCL SW(VT=0.5 VH=0.05 RON=1e-3 ROFF=1e12)
+Rya2 ym 0 1meg
+* disk clock = active oscillator output
+Bclk dclk 0 V={V(xa)+V(xb)}
+.tran 20n 200u 0 20n uic
+.control
+run
+meas tran sw1 when v(qa)=0.5 rise=1
+meas tran x1 find v(xb) at=23.6u
+meas tran x2 find v(xb) at=24.4u
+echo "RESULT ramac_twinosc first switch at $&sw1 s; oscillator B just after switch: $&x1 then $&x2 (starts at midpoint heading down)" >> results/ramac_twinosc.txt
+wrdata results/ramac_twinosc.dat v(rd) v(qa) v(xa) v(xb) v(dclk)
+quit
+.endc
+.end

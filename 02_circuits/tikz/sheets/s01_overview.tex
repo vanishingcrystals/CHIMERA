@@ -1,0 +1,58 @@
+% Sheet 1 -- the frankenboard: three boards, fused
+\sheet{01}{FRANKENBOARD -- THREE BOARDS, FUSED}{Primary: Commodore 64 (ASSY 250407 / schematic 326106). Secondary: IBM 350 RAMAC disk file. Tertiary: Toshiba RAS-225PKHV inverter split air conditioner (1981-82).\\Every CHIMERA function is driven by one of these circuits; red dashed boxes are the bends (index on this sheet).}{Fusion: the C64 power tree feeds the fused boards; IEC lines carry the parameters; the RAMAC record-start heads clock the Toshiba micros; the Toshiba inverter current heats the Red Mercury slug; Tier B runs the slow circuits in ngspice inside the plugin, Tier A runs every circuit per sample in the Fortran brain.}{Bends: B-P1 rail starve (sheet 2) | B-P2 reset timing (3) | B-P3 R7 tone (4) | B-P4 IEC line capacitor (5) | B-P5 SID filter capacitor swap (4) | B-R1 RPM pole change / overdrive (8) | B-R2 tach damping (6) | B-T1 carrier re-clock (10). Bends on mains, high-voltage or 1950s tube equipment exist in simulation only: never try them on real hardware. Circuit-bending practice (battery power, no mains, reclocking with a pot or an LTC1799, voltage-drop bends, patch points) follows the sources in 01\_research/bending.}
+\vspace*{8mm}
+\begin{center}
+\begin{tikzpicture}[scale=1.15, transform shape, line width=0.8pt,
+   board/.style={draw, very thick, rounded corners=3pt, inner sep=6pt},
+   part/.style={draw, thick, align=center, font=\small, minimum width=46mm, minimum height=11mm, fill=white},
+   map/.style={font=\ttfamily\scriptsize, text=fuse, align=left, anchor=west}]
+  % C64
+  \node[part] (psu) at (2.5,10.4) {P1 power tree\\9 VAC, 7805, 7812};
+  \node[part] (rst) at (2.5,8.7) {P2 556 power-on reset};
+  \node[part] (sid) at (2.5,7.0) {P3 SID output stage};
+  \node[part] (iec) at (2.5,5.3) {P4 IEC bus lines (x 9)};
+  \node[part] (cap) at (2.5,3.6) {P5 SID filter capacitors};
+  \node[part] (lfsr) at (2.5,1.9) {SID noise LFSR};
+  \node[board, fit=(psu) (lfsr), label={[font=\bfseries]above:PRIMARY -- COMMODORE 64}] (b1) {};
+  % RAMAC
+  \node[part] (spd) at (11.5,10.4) {R1 spindle drive and\\record-start heads};
+  \node[part] (srv) at (11.5,8.4) {R2 access servo};
+  \node[part] (rd) at (11.5,6.4) {R3 read amplifier};
+  \node[part] (tw) at (11.5,4.4) {R4 twin clock oscillators};
+  \node[board, fit=(spd) (tw), label={[font=\bfseries]above:SECONDARY -- IBM 350 RAMAC}] (b2) {};
+  % Toshiba
+  \node[part] (pw) at (20.5,10.4) {T1 doubler + six transistors};
+  \node[part] (mc) at (20.5,8.4) {T2 / T3 indoor and\\outdoor micros};
+  \node[part] (th) at (20.5,6.4) {T4 heat path, NTC};
+  \node[part, draw=bend] (rmg) at (20.5,4.4) {Red Mercury slug\\(fused part, fictional)};
+  \node[board, fit=(pw) (rmg), label={[font=\bfseries]above:TERTIARY -- TOSHIBA RAS-225PKHV}] (b3) {};
+  % fusion wiring
+  \draw[fusewire, -{Latex}] (psu.east) -- node[above, font=\ttfamily\scriptsize]{+12 V, CAN +5 V} (spd.west |- psu.east);
+  \draw[fusewire, -{Latex}] (spd.east) -- node[above, font=\ttfamily\scriptsize]{record-start ticks} (pw.west |- spd.east) ;
+  \draw[fusewire, -{Latex}] (spd.east) ++(0,-0.3) -| ++(1.0,-1.7) -- (mc.west);
+  \draw[fusewire, -{Latex}] (pw.south) -- node[right, font=\ttfamily\scriptsize]{current} (mc.north);
+  \draw[fusewire, -{Latex}] ([xshift=6mm]mc.south) -- node[right, font=\ttfamily\scriptsize]{heat} ([xshift=6mm]th.north);
+  \draw[fusewire, -{Latex}] (th.south) -- (rmg.north);
+  \draw[fusewire, -{Latex}] (lfsr.east) -- node[below, font=\ttfamily\scriptsize]{read bits} (tw.west |- lfsr.east) -- (tw.south);
+  \draw[fusewire, -{Latex}] (rmg.west) -- node[above, font=\ttfamily\scriptsize]{MELT state} ++(-2.6,0) |- ([yshift=-3mm]tw.east);
+  \draw[fusewire, -{Latex}] (iec.east) -- node[above, font=\ttfamily\scriptsize]{parameters} (rd.west |- iec.east);
+  \draw[fusewire] (sid.east) -- node[above, font=\ttfamily\scriptsize]{voice} (tw.west |- sid.east);
+  % mapping table
+  \node[draw, thick, anchor=north west, font=\ttfamily\small, align=left, inner sep=6pt] at (0,-0.6) {%
+  \begin{tabular}{@{}l l l@{}}
+  CHIMERA function & circuit & tier\\\hline
+  INPUT, CEILING, ... (smoothing) & P4 IEC line, B-P4 & A\\
+  activation soft start & P2 556, B-P2 & A\\
+  sensing, LINK, bass weighting, DELTA AGC & R3 read amplifier & A\\
+  attack within the SEEK window & R2 access servo, B-R2 & A\\
+  release law, INERTIA & T2/T3 micros + T1 inverter & A (+B current)\\
+  control tick, RPM & R1 spindle, record-start heads, B-R1 & A + B\\
+  TWIN voice & P3 SID output stage, B-P3, P1 rail & A + B (rail)\\
+  TWIN diffusion & R4 twin oscillators + SID LFSR & A\\
+  MELT heat, states & T1 current, T4 heat path, slug, NTC & A + B\\
+  MELT tilt & P5 SID filter capacitors, B-P5 & A\\
+  oversampling, look-ahead, true-peak clamp & digital: half-band chain, ring buffer & --
+  \end{tabular}};
+\end{tikzpicture}
+\end{center}
+\newpage

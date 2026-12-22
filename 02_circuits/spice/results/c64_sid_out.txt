@@ -1,0 +1,8 @@
+RESULT c64_sid_out_op R7=10k Vb_dc=5.20427 Ve_dc=4.52125 I_e=-0.00452125
+RESULT c64_sid_out R7=10k gain_1k_dB=-1.40265 f_-3dB_low=1.58118 f_-3dB_high=16661.4
+RESULT c64_sid_out_op R7=22k Vb_dc=4.93816 Ve_dc=4.25682 I_e=-0.00425682
+RESULT c64_sid_out R7=22k gain_1k_dB=-2.01192 f_-3dB_low=1.55583 f_-3dB_high=8207.29
+RESULT c64_sid_out_op R7=47k Vb_dc=4.47105 Ve_dc=3.7929 I_e=-0.0037929
+RESULT c64_sid_out R7=47k gain_1k_dB=-3.22982 f_-3dB_low=1.48639 f_-3dB_high=4505.69
+RESULT c64_sid_out_op R7=100k Vb_dc=3.74734 Ve_dc=3.07494 I_e=-0.00307494
+RESULT c64_sid_out R7=100k gain_1k_dB=-5.51816 f_-3dB_low=1.34319 f_-3dB_high=2865.59

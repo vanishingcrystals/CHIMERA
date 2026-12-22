@@ -1,0 +1,38 @@
+* P3  C64 SID audio output stage (schematic 326106 sheet 2), voices the TWIN residual.
+* U18 pin 27 (open-source buffer, 6 V DC, datasheet) -> R6 1k to ground, FB13, R7 10k, C37 1000p
+* -> Q8 PN2222 emitter follower (collector +12, R38 1k) -> C13 10u -> AUD OUT (CN5 pin 3).
+* SID output modelled as 6 V DC + test signal through 100 ohm (open-source buffer, ASSUMED Rout).
+* Monitor input load on CN5 pin 3: 10k (ASSUMED).
+* Bend B-P3: R7 -> 10k..100k pot ("tone" bend); CHIMERA links it to the MELT state.
+.include lib/parts.lib
+.param R7=10k
+Vdd  p12 0 12
+Vsid sid 0 DC 6 AC 1 SIN(6 0.5 1k)
+Rso  sid pin27 100
+R6   pin27 0 1k
+R7   pin27 b8 {R7}
+C37  b8 0 1000p
+Q8   p12 b8 e8 QPN2222
+R38  e8 0 1k
+C13  e8 aout 10u
+Rload aout 0 10k
+.control
+set wr_singlescale
+foreach r 10k 22k 47k 100k
+  alterparam R7=$r
+  reset
+  op
+  echo "RESULT c64_sid_out_op R7=$r Vb_dc=$&v(b8) Ve_dc=$&v(e8) I_e=$&@q8[ie]" >> results/c64_sid_out.txt
+  ac dec 50 1 200k
+  let mag=db(v(aout))
+  meas ac g1k find mag at=1k
+  let mref=g1k-3
+  meas ac f_lo when mag=mref rise=1
+  meas ac f_hi when mag=mref fall=1
+  echo "RESULT c64_sid_out R7=$r gain_1k_dB=$&g1k f_-3dB_low=$&f_lo f_-3dB_high=$&f_hi" >> results/c64_sid_out.txt
+  set fn = results/c64_sid_out_ac_R7_{$r}.dat
+  wrdata $fn mag
+end
+quit
+.endc
+.end

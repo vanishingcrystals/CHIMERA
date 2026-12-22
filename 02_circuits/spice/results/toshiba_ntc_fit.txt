@@ -1,0 +1,13 @@
+# Toshiba 10 kOhm NTC (SVM-13050-6 p.58, TA/TC/TCJ/TE/TS/TO, standard column)
+Steinhart-Hart 1/T = A + B ln R + C (ln R)^3: A=1.246302e-03 B=2.195715e-04 C=1.097619e-07
+fit residual over 0..100 C: max |dT| = 86.5 mK
+beta(0/25 C) = 3967 K
+R(213.15 K = -60.0 C) = 1537.3 kOhm  [EXTRAPOLATED below 0 C]
+R(225.65 K = -47.5 C) = 612.0 kOhm  [EXTRAPOLATED below 0 C]
+R(230.65 K = -42.5 C) = 432.4 kOhm  [EXTRAPOLATED below 0 C]
+R(235.65 K = -37.5 C) = 308.9 kOhm  [EXTRAPOLATED below 0 C]
+R(240.65 K = -32.5 C) = 223.1 kOhm  [EXTRAPOLATED below 0 C]
+R(245.65 K = -27.5 C) = 162.8 kOhm  [EXTRAPOLATED below 0 C]
+divider at the melting point 235.65 K: 2.537 V
+comparator: melt flag sets when the sensor warms past 235.55 K (2.545 V at the divider)
+comparator: melt flag clears when it cools below 234.69 K (2.616 V at the divider)

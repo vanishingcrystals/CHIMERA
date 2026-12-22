@@ -1,0 +1,4 @@
+RESULT c64_psu RSTARVE=0.01 unreg_avg=10.3019 unreg_min=9.72604 in12_avg=20.865 in12_min=20.4401 p12_avg=11.9992 p12_min=11.9992 p12_max=11.9992 can5_avg=4.9955
+RESULT c64_psu RSTARVE=120 unreg_avg=10.3019 unreg_min=9.72602 in12_avg=17.2653 in12_min=16.8405 p12_avg=11.9992 p12_min=11.9992 p12_max=11.9992 can5_avg=4.9955
+RESULT c64_psu RSTARVE=220 unreg_avg=10.3017 unreg_min=9.72584 in12_avg=14.265 in12_min=13.9233 p12_avg=11.9909 p12_min=11.9225 p12_max=11.9993 can5_avg=4.9955
+RESULT c64_psu RSTARVE=330 unreg_avg=10.3011 unreg_min=9.72535 in12_avg=10.9627 in12_min=10.7171 p12_avg=8.96198 p12_min=8.71639 p12_max=9.13743 can5_avg=4.9955

@@ -1,0 +1,22 @@
+* P4  C64 serial (IEC) bus line bent into a control-voltage line: the parameter de-zipper.
+* Stock: CN4 DATA line, 7406 open-collector driver, RP3 3.3k pull-up to +5 (schematic 326106 sheet 1).
+* Bend B-P4: the line is driven as an analog level (a DAC level per parameter) through the RP3
+* 3.3k element, and a 4.7u capacitor is added at the listener input -> symmetric RC, tau = 15.5 ms.
+* (A capacitor on a data line is the "slow the line down" bend; here it is the parameter smoother.)
+.param RBUS=3.3k CBUS=4.7u
+Vdac dac 0 PWL(0 0 10m 0 10.001m 5 100m 5 100.001m 1.25 200m 1.25)
+Rbus dac lis {RBUS}
+Cbus lis 0 {CBUS} IC=0
+* listener input of a 7406-class gate / ADC: 100k load (ASSUMED)
+Rin  lis 0 100k
+.tran 20u 0.2 0 20u uic
+.control
+run
+meas tran t63 when v(lis)=3.0590 rise=1
+let tau=t63-10.001e-3
+meas tran v95 find v(lis) at=100m
+echo "RESULT c64_iec_cv tau_measured=$&tau expected=(RBUS||Rin)*CBUS=15.01ms final_at_100ms=$&v95 (5V step with 100k listener load -> 4.84 V)" >> results/c64_iec_cv.txt
+wrdata results/c64_iec_cv.dat v(dac) v(lis)
+quit
+.endc
+.end

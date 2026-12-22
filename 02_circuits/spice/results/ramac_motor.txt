@@ -1,0 +1,8 @@
+RESULT ramac_motor load torque giving the measured slip 0.92 % at 220 V: 2.281 N*m, shaft power 284 W (0.38 hp)
+RESULT ramac_motor V=198 V: slip 1.120 %  speed 1186.56 rpm  rev period 50.566 ms
+RESULT ramac_motor V=220 V: slip 0.920 %  speed 1188.96 rpm  rev period 50.464 ms
+RESULT ramac_motor V=242 V: slip 0.774 %  speed 1190.71 rpm  rev period 50.390 ms
+RESULT ramac_motor speed change over 198..242 V (+-10 %): 0.349 %  (paper: under 1 %)
+RESULT ramac_motor linear torque-slip near sync at 220 V: T = 266.5*s + (-0.198) N*m
+RESULT ramac_motor disk-array inertia (52 Al disks, 24 in, 0.1 in, solid): J = 4.83 kg*m^2
+RESULT ramac_motor spin-up to 99 % speed (start torque taken as rated 8.9 N*m above 70 % slip): 59.9 s  (paper: under a minute)

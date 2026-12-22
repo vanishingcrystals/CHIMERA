@@ -1,0 +1,51 @@
+% Sheet 6 -- R2 IBM 350 access-mechanism servo = CHIMERA attack engine
+\sheet{06}{R2 -- RAMAC ACCESS SERVO (ATTACK)}{Secondary board: IBM 350 disk file. Track/disk potentiometers, address relay tree, differentiating clutch amplifier, magnetic-powder clutches, tachometer, null detector (CE manual 227-3534-0, 350 File pp. 62-98; Noyes \& Dickinson 1957, Fig. 3).\\CHIMERA: the arm is the gain reduction (1 V = 1 dB); the tap is the look-ahead target.}{Netlist: spice/ramac\_servo.cir. wn = 8 / SEEK, zeta = 1, coil tau = SEEK / 40, amplifier limit 60 V. Measured 99.5 \% settling: 0.497 / 1.990 / 4.974 ms for SEEK 0.5 / 2 / 5 ms (12 dB step), no overshoot.}{The CE manual: a 150 V floating supply across the potentiometer; taps at tracks 00, 20, 40, 60, 80, 100 with a divider between taps; the addressed point is grounded through the relay tree and the disk-null relay; "a positive voltage causes the in and down clutch to be energized"; the tachometer (up to about 25 V) opposes the wiper in the differential amplifier and brakes the arm "to a smooth stop without oscillation or overshoot"; the null detector applies detent air. Time base rescaled from about 0.1-0.75 s to the 0.5-5 ms SEEK window. Bend B-R2: tach gain on a pot, held at critical damping. In CHIMERA the detent is engaged whenever the target falls below the arm, and release passes to the Toshiba inverter (sheets 10, 11).}
+\vspace*{10mm}
+\begin{center}
+\begin{circuitikz}[scale=1.3, transform shape, line width=0.7pt]
+  % track potentiometer (resistor strip) and the 150 V floating supply
+  \node[draw, thick, minimum width=100mm, minimum height=5mm, anchor=west, fill=white, font=\scriptsize] (strip) at (2,9) {track potentiometer: resistor strip on the carriage};
+  \draw (strip.west) -- (1.6,9) -- (1.6,10.6) to[battery1, l={150\,V floating supply}] (12.4,10.6) -- (12.4,9) -- (strip.east);
+  \foreach \x/\t in {2.4/00,4.2/20,6.0/40,7.8/60,9.6/80,11.6/100}{
+     \draw (\x,8.75) -- (\x,7.85);
+     \node[lbl, anchor=east, font=\ttfamily\scriptsize] at (\x-0.05,8.3) {\t};
+  }
+  \node[blk, minimum width=100mm, minimum height=7mm, anchor=north west] (tree) at (2,7.85) {address relay tree (8.02.02), divider between adjacent taps};
+  \draw (7,7.15) to[nos, l={disk-null relay N/O}] (7,5.9) node[ground]{};
+  % wiper
+  \draw (5.4,10.0) -- (15.4,10.0);
+  \draw[thick, -{Latex}] (5.4,10.0) -- (5.4,9.27);
+  \node[lbl, anchor=south west] at (5.5,10.0) {wiper, $v_w$};
+  \draw (15.4,10.0) to[ncs, l={home relay N/C}] (17.4,10.0) coordinate(hr);
+  % differential clutch amplifier
+  \draw (19.8,9.5) node[op amp](amp){};
+  \draw (hr) |- (amp.+);
+  \node[lbl, anchor=west, align=left] at ([xshift=7mm]amp.out) {differentiating\\clutch amplifier};
+  \draw (amp.-) -- ++(-0.8,0) coordinate(tm) -- ++(0,-1.4) coordinate(t1) to[sV, l_={tachometer $\le$ 25\,V}] ++(0,-2.0) node[ground]{};
+  \node[bendmark, fit={([xshift=-30mm,yshift=1mm]t1) ([xshift=6mm,yshift=-21mm]t1)}] {};
+  \node[bendlabel, anchor=north west] at ([xshift=-26mm,yshift=-25mm]t1) {B-R2: tach gain};
+  \draw (amp.out) -- ++(0.5,0) coordinate(ao);
+  \draw (ao) -- ++(0,1.0) to[L, l={in / down clutch (+)}] ++(3.0,0) node[ground, rotate=-90]{};
+  \draw (ao) -- ++(0,-1.0) to[L, l_={out / up clutch ($-$)}] ++(3.0,0) node[ground, rotate=-90]{};
+  % null detector
+  \draw (13.6,10.0) to[short, *-] (13.6,7.0);
+  \node[blk, minimum width=30mm, anchor=north] (nd) at (13.6,7.0) {track null detector\\$|v_w| < \epsilon$};
+  \draw (nd.south) -- ++(0,-0.6) node[below, lbl]{detent air: arm locked};
+  % mechanics
+  \node[blk, minimum width=46mm, align=center] (mech) at (24.2,5.0) {counter-rotating powder clutches\\$\rightarrow$ capstan $\rightarrow$ cables\\$\rightarrow$ arm and carriage};
+  \draw[dashed, thick] (24.2,8.4) -- (mech.north);
+  \node[lbl, note, anchor=west] at (24.3,7.7) {torque};
+  \draw[dashed, thick] (mech.west) -- ([xshift=2mm,yshift=-11mm]t1);
+  \node[lbl, note, anchor=north] at (21.0,4.9) {shaft speed};
+  \draw[dashed, thick, -{Latex}] (mech.east) -- ++(0.6,0) |- (27.4,11.6) -| (5.4,10.0);
+  \node[lbl, note, anchor=south] at (15,11.6) {arm position (geared to the wiper)};
+  % CHIMERA box
+  \node[draw=fuse, thick, align=left, font=\ttfamily\small, text=fuse, anchor=north west] at (0.6,4.2) {CHIMERA, per channel, at four times the host rate:\\
+  \quad x = gain reduction (dB) = the arm;  1 V on the strip = 1 dB\\
+  \quad T = dB(maximum over the SEEK window) $-$ (CEILING $-$ 0.05 dB) = the tap\\
+  \quad T > x : clutch amplifier drives the arm (wn = 8/SEEK, zeta = 1)\\
+  \quad T $\le$ x: detent; x follows the Toshiba release (sheets 10, 11)\\
+  \quad gain = 10\textasciicircum($-$x/20) on the sample leaving the look-ahead};
+\end{circuitikz}
+\end{center}
+\newpage

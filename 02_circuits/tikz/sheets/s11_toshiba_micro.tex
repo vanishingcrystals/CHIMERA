@@ -1,0 +1,30 @@
+% Sheet 11 -- T2/T3 Toshiba indoor/outdoor micros: zone ladder, time element, pause platforms, current release
+\sheet{11}{T2 / T3 -- TOSHIBA MICROS: ZONE LADDER AND CURRENT RELEASE (RELEASE LAW)}{Tertiary board: indoor and outdoor 4-bit single-chip micros joined by one serial signal line (Toshiba Review 37-7, Fig. 3, Fig. 4, Table 2, sec. 4.2.1-4.2.2); current-release lines from service manual SVM-05019 (Fig. 6-2-3) and hold/return zones from SVM-13050-6.\\CHIMERA: the release law. Ticked by the RAMAC record-start pulses (sheet 8).}{Tier A only (firmware, not a netlist): brain/src/cx\_circuits.F90, inverter\_tick. Release: x decays toward the target with tau = 6 / f\textsubscript{out} (f = 90 Hz: 67 ms; 30 Hz: 200 ms; 10 Hz: 600 ms); zone h holds.}{Fig. 4 of the 1982 paper: zones a..h = 90, 80, 70, 60, 50, 40, 30 Hz, STOP, chosen from (room $-$ set) in 0.5 K bands from $-$2.5 K to +0.5 K, with a time element that moves the boundaries. CHIMERA reads the deficit (gain reduction above its 1.5 s baseline, plus up to 6 dB when the read amplifier says the event was bass) in 1 dB bands from 5 dB to $-$1 dB, and scales the ladder so zone a = INERTIA (30..90 Hz). Time element: 0.4 s of audio in one zone moves the boundaries one band (at most two); a colder room (a higher zone) resets it. Ramp: down at 2 Hz per tick, up through a three-tick pause platform at every ladder frequency. Peak-current release: above 7.0 A the cap falls 1 Hz per tick ("lowered little by little"), between 6.5 and 7.0 A it holds ("speed keep"), below 6.5 A it recovers.}
+\vspace*{10mm}
+\begin{center}
+\begin{tikzpicture}[scale=1.25, transform shape, line width=0.7pt]
+  % zone chart
+  \draw[->] (0,0) -- (11,0) node[right, lbl]{time};
+  \draw[->] (0,0) -- (0,8.2) node[above, lbl]{deficit (dB)};
+  \foreach \y/\t in {1/{$-$1},2/0,3/1,4/2,5/3,6/4,7/5}{ \draw (-0.1,\y) -- (0,\y) node[left, lbl, xshift=-1mm]{\t}; }
+  \foreach \y/\z/\f in {0.5/h/STOP,1.5/g/30,2.5/f/40,3.5/e/50,4.5/d/60,5.5/c/70,6.5/b/80,7.6/a/90}{
+     \node[lbl, anchor=west] at (11.4,\y) {\z\quad \f};
+  }
+  \node[lbl, anchor=south west] at (11.2,8.2) {zone, Hz at INERTIA = 90};
+  \foreach \y in {1,...,7}{ \draw[note] (0,\y) -- (4.5,\y) -- (5.1,\y+1) -- (10.8,\y+1); }
+  \node[lbl, note, anchor=south] at (4.8,8.3) {time element: boundaries step up};
+  \draw[thick, fuse] (0.2,7.6) .. controls (2,6.8) and (3,4.2) .. (5,3.3) .. controls (7,2.6) and (9,2.4) .. (10.6,2.3);
+  \node[lbl, fuse, anchor=west] at (2.6,6.9) {deficit after a transient};
+  % blocks
+  \node[blk, minimum width=58mm, minimum height=13mm, anchor=west] (zone) at (14.5,7.2) {indoor micro: zone from the deficit,\\time element};
+  \node[blk, minimum width=58mm, minimum height=13mm, anchor=west] (cap) at (14.5,4.8) {outdoor micro: current release\\cap $-$1 Hz/tick > 7.0 A, hold 6.5..7.0 A};
+  \node[blk, minimum width=58mm, minimum height=13mm, anchor=west] (ramp) at (14.5,2.4) {ramp: down 2 Hz/tick,\\up with pause platforms};
+  \draw[-{Latex}] (zone.south) -- (cap.north);
+  \draw[-{Latex}] (cap.south) -- (ramp.north);
+  \draw[-{Latex}, fusewire] (ramp.south) -- ++(0,-1.0) node[below, lbl, fuse]{f\textsubscript{out} $\rightarrow$ tau = 6 / f (sheet 10)};
+  \draw[{Latex}-] (zone.east) -- ++(1.2,0) node[right, lbl, align=left]{deficit, rho\\(sheets 6, 7)};
+  \draw[{Latex}-] (cap.east) -- ++(1.2,0) node[right, lbl, align=left]{I(f, load)\\(sheet 10)};
+  \draw[{Latex}-] (zone.north) -- ++(0,0.9) node[above, lbl]{record-start tick (sheet 8)};
+\end{tikzpicture}
+\end{center}
+\newpage

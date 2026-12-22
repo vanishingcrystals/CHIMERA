@@ -1,0 +1,61 @@
+* R2  IBM 350 access-mechanism servo (IBM 227-3534-0, 350 File, pp. 62-98; Noyes & Dickinson 1957)
+* -> CHIMERA attack engine: drives the gain-reduction "arm" to the look-ahead target.
+* Real circuit, as documented: a 150 V floating supply across the track potentiometer; the
+* addressed tap is grounded through the address relay tree (taps every 20 tracks, a divider in
+* between); the wiper voltage is the position error; the "differentiating clutch amplifier"
+* compares the wiper voltage against a tachometer (DC generator on the clutch shaft, up to
+* about 25 V, same polarity, opposing); its output energises the in/down or out/up magnetic-
+* powder clutch; the tach makes the opposite clutch brake the arm "to a smooth stop without
+* oscillation or overshoot"; a null detector applies detent air when the error is zero.
+* Time base: the real arm settles in ~0.1-0.75 s; CHIMERA rescales the same loop so it settles
+* inside the SEEK window (0.5-5 ms). Position units: 1 V on node x = 1 dB of gain reduction.
+* Bend B-R2: the tach gain (damping) is a pot; CHIMERA keeps it at critical damping.
+.param SEEK=2m
+* loop design: wn = 8/SEEK (99.5 % settled by the end of the window, coil lag included), zeta = 1, coil tau = SEEK/40
+.param WN={8/SEEK} TAUC={SEEK/40}
+.param SPAN=48
+* pot: 150 V across a 48 dB span
+.param KP={150/SPAN}
+* amplifier gain A and clutch torque constant lumped as G (accel per volt), saturation VSAT
+.param G={WN*WN/KP}
+.param KT={2*WN/G}
+.param VSAT=60
+Vtgt xt 0 PWL(0 0 1m 0 1.0001m 12 20m 12 20.0001m 3 40m 3 40.0001m 36 60m 36)
+* wiper voltage: 150 V * (target - position)/span  (grounded tap = target)
+Bw   vw 0 V={KP*(V(xt)-V(x))}
+* tachometer: same polarity as the wiper signal, opposing in the differential amplifier
+Btach vt 0 V={KT*V(w)}
+* differential clutch amplifier with output limits (+in/down clutch, -out/up clutch)
+Bamp va 0 V={max(-VSAT, min(VSAT, V(vw)-V(vt)))}
+* clutch coil lag (L/R)
+Rc   va ic 1
+Lc   ic ic2 {TAUC}
+Rc2  ic2 0 1e-6
+* torque -> angular speed w (J=1): dw/dt = G*Icoil ; capstan -> position x: dx/dt = w
+Bacc 0 w I={G*I(Lc)}
+Cw   w 0 1 IC=0
+Rwl  w 0 1e12
+Bvel 0 x I={V(w)}
+Cx   x 0 1 IC=0
+Rxl  x 0 1e12
+* null detector (detent air): |error| < 0.05 dB
+Bnull null 0 V={abs(V(xt)-V(x)) < 0.05 ? 1 : 0}
+.tran 1u 60m 0 1u uic
+.control
+foreach s 0.5m 2m 5m
+  alterparam SEEK=$s
+  reset
+  run
+  meas tran t12 when v(x)=11.94 rise=1
+  meas tran os12 max v(x) from=1m to=20m
+  meas tran t36 when v(x)=35.835 rise=1 from=40m
+  meas tran os36 max v(x) from=40m to=60m
+  let s1=t12-1.0001e-3
+  let s3=t36-40.0001e-3
+  echo "RESULT ramac_servo SEEK=$s settle99.5_12dB=$&s1 peak_12dB=$&os12 settle99.5_36dB_step(from3)=$&s3 peak_36dB=$&os36" >> results/ramac_servo.txt
+  set fn = results/ramac_servo_seek{$s}.dat
+  wrdata $fn v(xt) v(x) v(w) v(vt) v(null)
+end
+quit
+.endc
+.end

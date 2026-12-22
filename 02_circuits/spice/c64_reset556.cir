@@ -1,0 +1,37 @@
+* P2  C64 power-on reset, U20 (NE556, timer 2) + U8 7406 (schematic 326106 sheet 1)
+* R34 47k / C24 10u on THR2+DIS2, TRIG2 via R50 1M / C105 0.1u from +5, OUT2 -> 7406 -> /RESET
+* (R36 1k pull-up). Stock pulse t = 1.1*R34*C24 = 0.517 s.
+* Bend B-P2: R34 replaced by a 1k trimmer and R50 by 100k (the trigger RC otherwise holds the
+* latch set for R50*C105*ln(1.5) = 40.5 ms) -> t = 1.1*1k*10u = 11 ms. CHIMERA uses the bent value as its
+* activation soft-start: output muted while /RESET is low.
+.include lib/parts.lib
+.param R34=47k R50=1meg
+Vcc  vcc 0 PWL(0 0 1m 5)
+R34  vcc thr {R34}
+C24  thr 0 10u IC=0
+R50  vcc trig {R50}
+C105 trig 0 0.1u IC=0
+XU20 vcc 0 trig thr thr out T555
+* 7406 open-collector inverter, R36 1k pull-up to +5
+Bnot ninv 0 V={V(out) > 1.4 ? 1 : 0}
+Sq   nrst 0 ninv 0 SWOC
+.model SWOC SW(VT=0.5 VH=0.05 RON=15 ROFF=100meg)
+R36  vcc nrst 1k
+Cbus nrst 0 100p
+.tran 50u 1.0 0 50u uic
+.control
+foreach r 47k 1k
+  alterparam R34=$r
+  if $r eq 1k
+    alterparam R50=100k
+  end
+  reset
+  run
+  meas tran t_release when v(nrst)=2.5 rise=1 td=3m
+  echo "RESULT c64_reset556 R34=$r (bent: R50=100k when R34=1k) t_release=$&t_release expected=1.1*R34*C24" >> results/c64_reset556.txt
+  set fn = results/c64_reset556_r{$r}.dat
+  wrdata $fn v(thr) v(out) v(nrst)
+end
+quit
+.endc
+.end

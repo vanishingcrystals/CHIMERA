@@ -1,0 +1,93 @@
+* T1  Toshiba RAS-225PKHV outdoor power stage (Toshiba Review 37-7, 1982, sec. 4.1, Fig. 3, Table 1)
+*     -> CHIMERA release engine (the inverter output frequency is the release speed)
+* As documented: single-phase 100 V 50/60 Hz in; "doubles and rectifies it with a capacitor block
+* and a reactor, then outputs three-phase AC through six power transistors" (isolated type);
+* digital sine-approximation PWM; output three-phase 90-185 V, 30-90 Hz, 1.5 kVA; compressor
+* 750 W rated, 2-pole (1,800-5,400 rpm).
+* ASSUMED (not published): reactor 6 mH, capacitor block 2 x 1500 uF, PWM carrier 450 Hz (read
+* from Iida 1981 Fig. 2: about 9 pulses per half cycle at 25 Hz and 3 at 75 Hz), third-harmonic
+* injection (modulation index VLL/(0.612*240 V), capped at 1.15), compressor motor as R-L per phase sized
+* for 750 W at 90 Hz (R scaled with the commanded frequency to mimic the shaft load).
+* Bend B-T1: the carrier generator is re-clocked (LTC1799-style); CHIMERA keeps it at 450 Hz.
+.param FOUT=60 FC=450
+.param VLL={90+(185-90)*(FOUT-30)/60}
+.param MI={min(1.15, VLL/(0.612*240))}
+* --- supply, reactor, voltage doubler (capacitor block) ---
+Vin  ac 0 SIN(0 {100*sqrt(2)} 60)
+Rs   ac acr 0.3
+Lr   acr acl 6m
+Dd1  acl dp DPWR
+Dd2  dn acl DPWR
+Cb1  dp mid 1500u IC=141
+Cb2  mid dn 1500u IC=141
+Rmid mid 0 1e-3
+* --- three-phase sine-approximation PWM (sine + 1/6 third harmonic vs triangle carrier) ---
+Vtri tri 0 PULSE(-1 1 0 {0.5/FC} {0.5/FC} 1n {1/FC})
+Bra ra 0 V={MI*(sin(2*3.141592653589793*FOUT*time)+sin(6*3.141592653589793*FOUT*time)/6)/1.0}
+Brb rb 0 V={MI*(sin(2*3.141592653589793*FOUT*time-2.0943951)+sin(6*3.141592653589793*FOUT*time)/6)}
+Brc rc 0 V={MI*(sin(2*3.141592653589793*FOUT*time+2.0943951)+sin(6*3.141592653589793*FOUT*time)/6)}
+Bga ga 0 V={V(ra)>V(tri) ? 1 : 0}
+Bgb gb 0 V={V(rb)>V(tri) ? 1 : 0}
+Bgc gc 0 V={V(rc)>V(tri) ? 1 : 0}
+Bna na 0 V={1-V(ga)}
+Bnb nb 0 V={1-V(gb)}
+Bnc nc 0 V={1-V(gc)}
+* six power transistors with free-wheel diodes (switch model; Ron 0.15 ohm)
+S1 dp oa ga 0 SWP
+S2 oa dn na 0 SWP
+S3 dp ob gb 0 SWP
+S4 ob dn nb 0 SWP
+S5 dp oc gc 0 SWP
+S6 oc dn nc 0 SWP
+D1 oa dp DPWR
+D2 dn oa DPWR
+D3 ob dp DPWR
+D4 dn ob DPWR
+D5 oc dp DPWR
+D6 dn oc DPWR
+.model SWP SW(VT=0.5 VH=0.01 RON=0.15 ROFF=1meg)
+* RC snubbers across each leg half (the 1981 bipolar modules were snubbed; values ASSUMED)
+Rsa1 dp sa1 100
+Csa1 sa1 oa 10n
+Rsa2 oa sa2 100
+Csa2 sa2 dn 10n
+Rsb1 dp sb1 100
+Csb1 sb1 ob 10n
+Rsb2 ob sb2 100
+Csb2 sb2 dn 10n
+Rsc1 dp sc1 100
+Csc1 sc1 oc 10n
+Rsc2 oc sc2 100
+Csc2 sc2 dn 10n
+.options method=gear maxord=2
+.model DPWR D(IS=1e-9 RS=10m N=1.5 BV=600 CJO=100p TT=200n)
+* compressor motor, star-connected R-L per phase; R tracks the commanded frequency (shaft load)
+.param RPH={(VLL*VLL/3)/(250*FOUT/90)*0.8}
+.param LPH=25m
+Ra oa ma {RPH}
+La ma s 25m
+Rb ob mb {RPH}
+Lb mb s 25m
+Rc oc mc {RPH}
+Lc mc s 25m
+* current sense (outdoor current sensor of Fig. 3): DC-link current
+.tran 20u 0.40 0 5u uic
+.control
+foreach f 30 60 90
+  alterparam FOUT=$f
+  reset
+  run
+  let vbus = v(dp)-v(dn)
+  meas tran vdc avg vbus from=0.25 to=0.40
+  meas tran vdcmin min vbus from=0.25 to=0.40
+  meas tran ia_rms rms i(La) from=0.25 to=0.40
+  meas tran iin_rms rms i(Vin) from=0.25 to=0.40
+  let vab = v(oa)-v(ob)
+  meas tran vab_rms rms vab from=0.25 to=0.40
+  echo "RESULT toshiba_inverter f=$f Vdc_avg=$&vdc Vdc_min=$&vdcmin Iphase_rms=$&ia_rms Iin_rms=$&iin_rms Vab_rms(all harmonics)=$&vab_rms" >> results/toshiba_inverter.txt
+  set fn = results/toshiba_inverter_f{$f}.dat
+  wrdata $fn vbus vab i(La) i(Vin)
+end
+quit
+.endc
+.end

@@ -1,0 +1,3 @@
+RESULT ramac_servo SEEK=0.5m settle99.5_12dB=0.000497357 peak_12dB=12 settle99.5_36dB_step(from3)=0.00050634 peak_36dB=36
+RESULT ramac_servo SEEK=2m settle99.5_12dB=0.00198959 peak_12dB=12 settle99.5_36dB_step(from3)=0.00202559 peak_36dB=36
+RESULT ramac_servo SEEK=5m settle99.5_12dB=0.00497406 peak_12dB=12 settle99.5_36dB_step(from3)=0.00506409 peak_36dB=36

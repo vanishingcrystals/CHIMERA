@@ -1,0 +1,1 @@
+RESULT ramac_twinosc first switch at 2.2061E-05 s; oscillator B just after switch: -0.770126 then -0.972548 (starts at midpoint heading down)
