@@ -1,0 +1,6 @@
+# CHIMERA v2.1 -- native Windows build (MSYS2 gfortran 16.1, bundled ngspice-42 DLL), 2026-10-26
+# design\halfband_design.py run on a scratch copy (numpy 2.3.2, scipy 1.16.0); src\cx_halfband_coefs.inc kept as committed (regeneration differs by <= 1.1e-16)
+stage 1: N=171, rate 88.2 kHz, passband 0-20 kHz ripple +0.000009/-0.000008 dB, stopband from 24.1 kHz: -119.6 dB, group delay 85 samples
+stage 2: N=31, rate 176.4 kHz, passband 0-20 kHz ripple +0.000014/-0.000006 dB, stopband from 68.2 kHz: -118.3 dB, group delay 15 samples
+stage 3: N=23, rate 352.8 kHz, passband 0-20 kHz ripple +0.000021/+0.000000 dB, stopband from 156.4 kHz: -117.9 dB, group delay 11 samples
+stage 4: N=19, rate 705.6 kHz, passband 0-20 kHz ripple +0.000031/+0.000000 dB, stopband from 332.8 kHz: -114.6 dB, group delay 9 samples

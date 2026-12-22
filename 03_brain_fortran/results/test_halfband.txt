@@ -1,0 +1,34 @@
+# CHIMERA v2.1 -- native Windows build (MSYS2 gfortran 16.1, bundled ngspice-42 DLL), 2026-10-26
+# tests\test_halfband.f90 (oversampling chain; unchanged numbers vs v2.0)
+fs   22050.0  factor  32  stages  5  delay(int)   4262  = host  133.1875  impulse peak at   133  peak value  0.930951248
+   sine    1000.0 Hz: up->down gain    0.0005217 dB
+   sine    9999.7 Hz: up->down gain    0.0000418 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   1.000000 (true peak 1.0)
+fs   32000.0  factor  32  stages  5  delay(int)   4262  = host  133.1875  impulse peak at   133  peak value  0.930951248
+   sine    1000.0 Hz: up->down gain   -0.0000294 dB
+   sine   14512.0 Hz: up->down gain    0.0000418 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   1.000000 (true peak 1.0)
+fs   44100.0  factor  16  stages  4  delay(int)   1542  = host   96.3750  impulse peak at    96  peak value  0.778286026
+   sine    1000.0 Hz: up->down gain    0.0003669 dB
+   sine   19999.4 Hz: up->down gain    0.0000633 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   1.000000 (true peak 1.0)
+fs   48000.0  factor  16  stages  4  delay(int)   1542  = host   96.3750  impulse peak at    96  peak value  0.778286026
+   sine    1000.0 Hz: up->down gain    0.0000358 dB
+   sine   21768.0 Hz: up->down gain    0.0000633 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   1.000000 (true peak 1.0)
+fs   88200.0  factor   8  stages  3  delay(int)    182  = host   22.7500  impulse peak at    23  peak value  0.835921949
+   sine    1000.0 Hz: up->down gain    0.0071554 dB
+   sine   39998.7 Hz: up->down gain   -5.3559473 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   0.999967 (true peak 1.0)
+fs   96000.0  factor   8  stages  3  delay(int)    182  = host   22.7500  impulse peak at    23  peak value  0.835921949
+   sine    1000.0 Hz: up->down gain   -0.0143542 dB
+   sine   43536.0 Hz: up->down gain   -5.3559473 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   0.999967 (true peak 1.0)
+fs  176400.0  factor   4  stages  2  delay(int)     62  = host   15.5000  impulse peak at    16  peak value  0.605901535
+   sine    1000.0 Hz: up->down gain   -0.0037346 dB
+   sine   79997.4 Hz: up->down gain   -9.1770636 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   0.991645 (true peak 1.0)
+fs  192000.0  factor   4  stages  2  delay(int)     62  = host   15.5000  impulse peak at    16  peak value  0.605901535
+   sine    1000.0 Hz: up->down gain    0.0071701 dB
+   sine   87072.0 Hz: up->down gain   -9.1770636 dB
+   fs/4 sine sampled at +-0.7071: internal-rate peak   0.991645 (true peak 1.0)

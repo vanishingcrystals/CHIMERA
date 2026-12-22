@@ -1,0 +1,23 @@
+LIBRARY CHIMERA_dsp.dll
+EXPORTS
+    chimera_activate
+    chimera_api_version
+    chimera_create
+    chimera_deactivate
+    chimera_destroy
+    chimera_get_latency
+    chimera_get_meters
+    chimera_get_param
+    chimera_idle
+    chimera_param_default
+    chimera_param_max
+    chimera_param_min
+    chimera_pop_meter_bin
+    chimera_process_f32
+    chimera_queue_pop
+    chimera_queue_push
+    chimera_reset
+    chimera_set_offline
+    chimera_set_param
+    chimera_tierb_close
+    chimera_tierb_open

@@ -1,0 +1,67 @@
+CHIMERA brain measurement report (v2.1, native Windows build: MSYS2 gfortran, bundled ngspice-42 DLL)
+build: CHIMERA_dsp.dll, Windows AMD64, Python 3.13.5, numpy 2.3.2
+========================================================================
+[1] fs 44100: latency 346 samples (7.846 ms); null residual below threshold: -120.8 dBFS
+[1] fs 48000: latency 366 samples (7.625 ms); null residual below threshold: -120.8 dBFS
+[1] fs 96000: latency 532 samples (5.542 ms); null residual below threshold: -123.6 dBFS
+[2] bypass at INPUT 100 %: max |out - delayed in| = 0
+[3] true peak of the output vs CEILING, program material, 10 s (dB over CEILING; <= 0 passes):
+    columns: sample peak | 4x Kaiser-12 (BS.1770 style) | 8x Kaiser-12 | 8x Kaiser-5 | BS.1770-4 Annex 2 filter | meter v(4) under-read | ideal FFT 8x (info)
+    fs 44100 ceiling -1.0 INPUT  50% SEEK 0.5 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.165   GR max 2.9 dB
+    fs 44100 ceiling -1.0 INPUT  50% SEEK 2.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.155   GR max 2.9 dB
+    fs 44100 ceiling -1.0 INPUT  50% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.150   GR max 2.9 dB
+    fs 44100 ceiling -1.0 INPUT 100% SEEK 0.5 ms: -0.042 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.189   GR max 13.8 dB
+    fs 44100 ceiling -1.0 INPUT 100% SEEK 2.0 ms: -0.042 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.157   GR max 13.8 dB
+    fs 44100 ceiling -1.0 INPUT 100% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.152   GR max 13.8 dB
+    fs 44100 ceiling -0.3 INPUT  50% SEEK 0.5 ms: -0.234 | -0.062 | -0.030 | -0.079 | -0.030 | +0.000 | +0.158   GR max 2.2 dB
+    fs 44100 ceiling -0.3 INPUT  50% SEEK 2.0 ms: -0.234 | -0.062 | -0.030 | -0.079 | -0.030 | -0.000 | +0.151   GR max 2.2 dB
+    fs 44100 ceiling -0.3 INPUT  50% SEEK 5.0 ms: -0.234 | -0.062 | -0.030 | -0.079 | -0.030 | -0.000 | +0.148   GR max 2.2 dB
+    fs 44100 ceiling -0.3 INPUT 100% SEEK 0.5 ms: -0.041 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.198   GR max 13.1 dB
+    fs 44100 ceiling -0.3 INPUT 100% SEEK 2.0 ms: -0.041 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.157   GR max 13.1 dB
+    fs 44100 ceiling -0.3 INPUT 100% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.152   GR max 13.1 dB
+    fs 44100 ceiling -3.0 INPUT  50% SEEK 0.5 ms: -0.149 | -0.056 | -0.030 | -0.030 | -0.030 | +0.000 | +0.258   GR max 4.9 dB
+    fs 44100 ceiling -3.0 INPUT  50% SEEK 2.0 ms: -0.148 | -0.062 | -0.030 | -0.030 | -0.030 | -0.000 | +0.156   GR max 4.9 dB
+    fs 44100 ceiling -3.0 INPUT  50% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.152   GR max 4.9 dB
+    fs 44100 ceiling -3.0 INPUT 100% SEEK 0.5 ms: -0.044 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.169   GR max 15.8 dB
+    fs 44100 ceiling -3.0 INPUT 100% SEEK 2.0 ms: -0.044 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.157   GR max 15.8 dB
+    fs 44100 ceiling -3.0 INPUT 100% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.152   GR max 15.8 dB
+    fs 48000 ceiling -1.0 INPUT  50% SEEK 0.5 ms: -0.047 | -0.030 | -0.030 | -0.030 | -0.056 | -0.000 | +0.004   GR max 2.2 dB
+    fs 48000 ceiling -1.0 INPUT  50% SEEK 2.0 ms: -0.047 | -0.030 | -0.030 | -0.030 | -0.056 | +0.000 | +0.010   GR max 2.2 dB
+    fs 48000 ceiling -1.0 INPUT  50% SEEK 5.0 ms: -0.047 | -0.030 | -0.030 | -0.030 | -0.063 | -0.000 | +0.010   GR max 2.2 dB
+    fs 48000 ceiling -1.0 INPUT 100% SEEK 0.5 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.128   GR max 13.1 dB
+    fs 48000 ceiling -1.0 INPUT 100% SEEK 2.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.130   GR max 13.1 dB
+    fs 48000 ceiling -1.0 INPUT 100% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.035 | +0.006 | +0.051   GR max 13.1 dB
+    fs 48000 ceiling -0.3 INPUT  50% SEEK 0.5 ms: -0.186 | -0.030 | -0.030 | -0.062 | -0.066 | -0.000 | +0.003   GR max 1.5 dB
+    fs 48000 ceiling -0.3 INPUT  50% SEEK 2.0 ms: -0.186 | -0.030 | -0.030 | -0.062 | -0.066 | +0.000 | +0.007   GR max 1.5 dB
+    fs 48000 ceiling -0.3 INPUT  50% SEEK 5.0 ms: -0.186 | -0.030 | -0.030 | -0.062 | -0.066 | +0.000 | +0.007   GR max 1.5 dB
+    fs 48000 ceiling -0.3 INPUT 100% SEEK 0.5 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.128   GR max 12.4 dB
+    fs 48000 ceiling -0.3 INPUT 100% SEEK 2.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.130   GR max 12.4 dB
+    fs 48000 ceiling -0.3 INPUT 100% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.033 | +0.006 | +0.051   GR max 12.4 dB
+    fs 48000 ceiling -3.0 INPUT  50% SEEK 0.5 ms: -0.046 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.115   GR max 4.2 dB
+    fs 48000 ceiling -3.0 INPUT  50% SEEK 2.0 ms: -0.046 | -0.030 | -0.030 | -0.030 | -0.030 | -0.000 | +0.120   GR max 4.2 dB
+    fs 48000 ceiling -3.0 INPUT  50% SEEK 5.0 ms: -0.046 | -0.030 | -0.030 | -0.030 | -0.053 | -0.000 | +0.021   GR max 4.2 dB
+    fs 48000 ceiling -3.0 INPUT 100% SEEK 0.5 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.129   GR max 15.2 dB
+    fs 48000 ceiling -3.0 INPUT 100% SEEK 2.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.030 | +0.006 | +0.130   GR max 15.1 dB
+    fs 48000 ceiling -3.0 INPUT 100% SEEK 5.0 ms: -0.030 | -0.030 | -0.030 | -0.024 | -0.036 | +0.006 | +0.052   GR max 15.2 dB
+    worst over CEILING: sample -0.030, 4x -0.030, 8x K12 -0.030, 8x K5 -0.024, BS.1770 -0.030 dB; meter under-read +0.006 dB; ideal FFT 8x +0.258 dB (info)
+    tone 4000 Hz at fs 48000, INPUT 50, CEILING -1.0: sample -0.383 | 4x K12 -0.257 | 8x K5 -0.249 | BS.1770 -0.030 dB over CEILING
+    tone 4410 Hz at fs 48000, INPUT 50, CEILING -1.0: sample -0.240 | 4x K12 -0.240 | 8x K5 -0.234 | BS.1770 -0.030 dB over CEILING
+    tone 4410 Hz at fs 44100, INPUT 50, CEILING -1.0: sample -0.633 | 4x K12 -0.197 | 8x K5 -0.200 | BS.1770 -0.030 dB over CEILING
+    tone 4800 Hz at fs 44100, INPUT 50, CEILING -1.0: sample -0.175 | 4x K12 -0.166 | 8x K5 -0.162 | BS.1770 -0.030 dB over CEILING
+[4] 1 kHz at 0.7 FS, INPUT 30% (light), TWIN 0, MELT 0: GR 1.50 dB, THD+N -136.2 dB
+[4] 1 kHz at 0.7 FS, INPUT 60% (moderate), TWIN 0, MELT 0: GR 6.98 dB, THD+N -136.2 dB
+[4] 1 kHz at 0.7 FS, INPUT 90% (heavy), TWIN 0, MELT 0: GR 13.57 dB, THD+N -136.2 dB
+[4] 200 Hz at 0.95 FS, INPUT 30%, TWIN 0, MELT 0: GR 4.15 dB, THD+N -101.2 dB (v2.0: -101.2 dB)
+[4] 400 Hz at 0.95 FS, INPUT 30%, TWIN 0, MELT 0: GR 4.15 dB, THD+N -136.1 dB (v2.0: -136.1 dB)
+[5] determinism, Tier A only: two runs identical = True
+[5] reset() then render == fresh instance: True
+[5] activate(NaN) -> -1
+[6] Tier B offline run 1: attached 1, late exchanges 0, wall 5.82 s for 20 s of audio, release tau now 300 ms
+[6] Tier B offline run 2: attached 1, late exchanges 0, wall 5.66 s for 20 s of audio, release tau now 300 ms
+    Tier B offline determinism: two runs identical = True
+    Tier A mirror vs Tier B: max sample difference -51.0 dBFS (the circuits differ in detail, not in kind)
+    Tier B output true peak -1.024 dBTP at CEILING -1.0 (max of 4x K12, 8x K12, 8x K5)
+[7] CPU fs 44100: 1.24 s for 5 s stereo -> realtime factor 0.248 (one core)
+[7] CPU fs 48000: 1.43 s for 5 s stereo -> realtime factor 0.287 (one core)
+========================================================================
+RESULT: PASS (0 failed gate checks), 147 s

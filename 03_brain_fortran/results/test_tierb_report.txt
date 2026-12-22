@@ -1,0 +1,18 @@
+# CHIMERA v2.1 -- native Windows build (MSYS2 gfortran 16.1, bundled ngspice-42 DLL), 2026-10-26
+# engine: tests\test_tierb.f90 (results\test_tierb.dat); batch: tests\run_standalone_tierb.py through the same ngspice DLL; compare: tests\compare_tierb.py
+Tier B engine (chunked, lock-step, EXTERNAL inputs) vs stand-alone ngspice batch run
+outside the 30 ms around each input step (the engine sees inputs on a 10 ms exchange grid):
+  p12 (V)          max |diff| 0.06592  (1.51 % of its range)
+  slug (K)         max |diff| 0.01389  (0.14 % of its range)
+  liquid frac      max |diff| 0.000892  (0.18 % of its range)
+  melt flag        max |diff| 0.1448  (14.48 % of its range)
+  spindle (rad/s)  max |diff| 0.001399  (0.22 % of its range)
+  inverter (A)     max |diff| 0  (0.00 % of its range)
+  t=  1.0s  engine p12 11.999 slug 225.650 frac 0.000 rpm  1188.92 I  0.00 | batch p12 11.999 slug 225.650 frac 0.000 rpm  1188.92 I  0.00
+  t=  2.5s  engine p12  7.828 slug 226.334 frac 0.000 rpm  1187.66 I  7.87 | batch p12  7.838 slug 226.322 frac 0.000 rpm  1187.67 I  7.87
+  t=  5.0s  engine p12  7.828 slug 231.239 frac 0.000 rpm  1184.34 I  7.87 | batch p12  7.815 slug 231.228 frac 0.000 rpm  1184.34 I  7.87
+  t=  8.0s  engine p12  7.833 slug 235.650 frac 0.004 rpm  1183.12 I  7.87 | batch p12  7.810 slug 235.650 frac 0.004 rpm  1183.12 I  7.87
+  t= 12.5s  engine p12 11.999 slug 235.650 frac 0.454 rpm  1183.95 I  0.00 | batch p12 11.999 slug 235.650 frac 0.453 rpm  1183.94 I  0.00
+  t= 15.0s  engine p12 11.999 slug 235.650 frac 0.458 rpm  1187.21 I  0.00 | batch p12 11.999 slug 235.650 frac 0.458 rpm  1187.20 I  0.00
+  t= 20.0s  engine p12 11.999 slug 235.650 frac 0.044 rpm  1188.66 I  0.00 | batch p12 11.999 slug 235.650 frac 0.044 rpm  1188.66 I  0.00
+  t= 29.0s  engine p12 11.999 slug 229.539 frac 0.000 rpm  1188.83 I  0.00 | batch p12 11.999 slug 229.538 frac 0.000 rpm  1188.83 I  0.00
