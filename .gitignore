@@ -1,0 +1,15 @@
+# build output
+/08_bin/
+/03_brain_fortran/build/
+/04_spine_freebasic/build/
+/07_build/*.log
+/02_circuits/spice/results/*.log
+/02_circuits/spice/results/*.dat
+*.mod
+*.o
+__pycache__/
+
+# binaries belong in a release, not in the source tree
+*.dll
+*.exe
+*.clap
