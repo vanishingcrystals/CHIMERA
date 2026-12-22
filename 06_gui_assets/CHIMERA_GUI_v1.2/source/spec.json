@@ -1,0 +1,286 @@
+{
+ "_doc": "CHIMERA GUI master spec. Units: millimetres, origin top-left of faceplate, y down. Faceplate is a true 4U EIA-310 panel (482.6 x 177.0 mm). Every tool (Julia, POV-Ray, Python) reads this file.",
+ "panel": {
+  "w": 482.6,
+  "h": 177.0,
+  "px_per_mm": {
+   "1x": 2.6,
+   "2x": 5.2
+  }
+ },
+ "rack": {
+  "slot_cx": [
+   8.75,
+   473.85
+  ],
+  "slot_cy": [
+   21.825,
+   155.175
+  ],
+  "slot_w": 10.0,
+  "slot_h": 6.5,
+  "screw_head_d": 10.5,
+  "_note": "slot centres 465.1 mm apart (EIA-310); vertical = middle hole of U1 and U4 minus 0.4 mm panel inset"
+ },
+ "palette": {
+  "panel": [
+   214,
+   205,
+   186
+  ],
+  "panel_shade": [
+   182,
+   172,
+   152
+  ],
+  "panel_light": [
+   236,
+   230,
+   217
+  ],
+  "ink": [
+   40,
+   38,
+   35
+  ],
+  "ink_soft": [
+   104,
+   97,
+   86
+  ],
+  "cherry": [
+   194,
+   8,
+   20
+  ],
+  "glass": [
+   27,
+   26,
+   24
+  ],
+  "bezel": [
+   52,
+   50,
+   46
+  ],
+  "phosphor": [
+   228,
+   216,
+   188
+  ],
+  "phosphor_dim": [
+   120,
+   112,
+   96
+  ],
+  "knob": [
+   44,
+   42,
+   39
+  ],
+  "_cherry_source": "Red Mercury albedo [0.76, 0.03, 0.08] from the original brief, x255"
+ },
+ "fonts": {
+  "wordmark": "Michroma-Regular.ttf",
+  "legend": "D-DIN.otf",
+  "legend_bold": "D-DIN-Bold.otf",
+  "numeral": "D-DINCondensed.otf",
+  "header": "D-DINExp-Bold.otf",
+  "mono": "IBMPlexMono-Medium.ttf",
+  "mono_regular": "IBMPlexMono-Regular.ttf"
+ },
+ "knob_sweep_deg": 300,
+ "knob_frames": 128,
+ "knobs": {
+  "INPUT": {
+   "kind": "hero",
+   "cx": 76.0,
+   "cy": 59.0,
+   "param": 0
+  },
+  "CEILING": {
+   "kind": "hero",
+   "cx": 406.6,
+   "cy": 59.0,
+   "param": 1
+  },
+  "TWIN": {
+   "kind": "small",
+   "cx": 166.0,
+   "cy": 141.5,
+   "param": 2
+  },
+  "MELT": {
+   "kind": "small",
+   "cx": 212.0,
+   "cy": 141.5,
+   "param": 4
+  },
+  "INERTIA": {
+   "kind": "small",
+   "cx": 265.0,
+   "cy": 141.5,
+   "param": 3
+  },
+  "SEEK": {
+   "kind": "small",
+   "cx": 340.0,
+   "cy": 141.5,
+   "param": 5
+  },
+  "LINK": {
+   "kind": "small",
+   "cx": 389.0,
+   "cy": 141.5,
+   "param": 6
+  }
+ },
+ "knob_geom": {
+  "hero": {
+   "d": 46.0,
+   "collar_d": 55.0,
+   "tick_r0": 30.6,
+   "tick_r1": 33.2,
+   "tick_minor_r1": 32.1,
+   "num_r": 38.4,
+   "num_h": 3.9,
+   "frame_mm": 54.0
+  },
+  "small": {
+   "d": 21.0,
+   "collar_d": 0.0,
+   "tick_r0": 12.9,
+   "tick_r1": 14.9,
+   "tick_minor_r1": 14.0,
+   "num_r": 18.4,
+   "num_h": 3.0,
+   "frame_mm": 28.0
+  }
+ },
+ "toggle": {
+  "RPM": {
+   "cx": 298.5,
+   "cy": 141.5,
+   "param": 7,
+   "positions": [
+    "1200",
+    "3600",
+    "7200"
+   ]
+  }
+ },
+ "buttons": {
+  "DELTA": {
+   "cx": 425.0,
+   "cy": 141.5,
+   "param": 9,
+   "lamp": "phosphor"
+  },
+  "BYPASS": {
+   "cx": 450.5,
+   "cy": 141.5,
+   "param": 8,
+   "lamp": "cherry"
+  }
+ },
+ "button_geom": {
+  "cap": 12.0,
+  "bezel": 16.0,
+  "frame_mm": 22.0
+ },
+ "toggle_geom": {
+  "frame_mm": 22.0
+ },
+ "display": {
+  "bezel": [
+   140.0,
+   12.0,
+   342.0,
+   104.0
+  ],
+  "screen": [
+   145.5,
+   17.5,
+   309.0,
+   98.5
+  ],
+  "gr_win": [
+   314.5,
+   17.5,
+   336.5,
+   98.5
+  ],
+  "gr_bar": [
+   326.0,
+   21.0,
+   334.0,
+   95.0
+  ],
+  "gr_scale_db": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   10,
+   12,
+   15,
+   20
+  ],
+  "screen_db_lines": [
+   0,
+   -3,
+   -6,
+   -12,
+   -24
+  ],
+  "screen_db_floor": -36
+ },
+ "brand": {
+  "x": 20.0,
+  "maker_y": 120.5,
+  "word_y": 126.0,
+  "word_cap_mm": 8.6,
+  "line_y": 143.5,
+  "plate": [
+   20.0,
+   150.5,
+   98.0,
+   166.5
+  ]
+ },
+ "groups": [
+  {
+   "name": "CHARACTER",
+   "x0": 145.0,
+   "x1": 233.0,
+   "y": 165.0
+  },
+  {
+   "name": "TIMING",
+   "x0": 244.0,
+   "x1": 361.0,
+   "y": 165.0
+  },
+  {
+   "name": "OUTPUT",
+   "x0": 368.0,
+   "x1": 459.0,
+   "y": 165.0
+  }
+ ],
+ "deck_rule_y": 110.0,
+ "legend_h": {
+  "hero": 4.3,
+  "small": 3.4,
+  "group": 2.9,
+  "maker": 3.3,
+  "line": 3.3
+ },
+ "label_y": {
+  "hero": 14.6,
+  "lower": 117.6
+ }
+}

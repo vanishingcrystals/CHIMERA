@@ -1,0 +1,142 @@
+{
+ "W1": 1255,
+ "H1": 460,
+ "controls": {
+  "INPUT": {
+   "type": "knob",
+   "kind": "hero",
+   "param": 0,
+   "c1": [
+    198,
+    153
+   ],
+   "frame1": 124
+  },
+  "CEILING": {
+   "type": "knob",
+   "kind": "hero",
+   "param": 1,
+   "c1": [
+    1057,
+    153
+   ],
+   "frame1": 124
+  },
+  "TWIN": {
+   "type": "knob",
+   "kind": "small",
+   "param": 2,
+   "c1": [
+    432,
+    368
+   ],
+   "frame1": 58
+  },
+  "MELT": {
+   "type": "knob",
+   "kind": "small",
+   "param": 4,
+   "c1": [
+    551,
+    368
+   ],
+   "frame1": 58
+  },
+  "INERTIA": {
+   "type": "knob",
+   "kind": "small",
+   "param": 3,
+   "c1": [
+    689,
+    368
+   ],
+   "frame1": 58
+  },
+  "SEEK": {
+   "type": "knob",
+   "kind": "small",
+   "param": 5,
+   "c1": [
+    884,
+    368
+   ],
+   "frame1": 58
+  },
+  "LINK": {
+   "type": "knob",
+   "kind": "small",
+   "param": 6,
+   "c1": [
+    1011,
+    368
+   ],
+   "frame1": 58
+  },
+  "RPM": {
+   "type": "toggle",
+   "param": 7,
+   "positions": [
+    "1200",
+    "3600",
+    "7200"
+   ],
+   "c1": [
+    776,
+    368
+   ],
+   "frame1": 58
+  },
+  "DELTA": {
+   "type": "button",
+   "param": 9,
+   "lamp": "phosphor",
+   "c1": [
+    1105,
+    368
+   ],
+   "frame1": 58
+  },
+  "BYPASS": {
+   "type": "button",
+   "param": 8,
+   "lamp": "cherry",
+   "c1": [
+    1171,
+    368
+   ],
+   "frame1": 58
+  }
+ },
+ "display": {
+  "bezel": [
+   364,
+   31,
+   889,
+   270
+  ],
+  "screen": [
+   378,
+   46,
+   803,
+   256
+  ],
+  "gr_win": [
+   818,
+   46,
+   875,
+   256
+  ],
+  "gr_bar": [
+   848,
+   55,
+   868,
+   247
+  ]
+ },
+ "plate": [
+  52,
+  391,
+  255,
+  433
+ ]
+}
